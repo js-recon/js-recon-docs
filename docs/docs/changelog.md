@@ -6,7 +6,7 @@ sidebar_position: 13
 
 This page tracks user-facing changes to js-recon, mirroring the `dev`-branch `CHANGELOG.md` in the tool's own repository.
 
-## 2.1.0-alpha.6 (unreleased)
+## 2.1.0-alpha.6 - 2026-11-29
 
 ### Added
 
@@ -15,6 +15,7 @@ This page tracks user-facing changes to js-recon, mirroring the `dev`-branch `CH
 
 ### Changed
 
+- Updated taintwire to 0.2.0-alpha.8, adding path-aware interceptors and sink exclusions and improving local variable flow precision. (`analyze`, `map`, `run`, `taintwire`)
 - `next_interceptRouteNextUrl` also reports a response that carries an intercepting segment (such as `(..)photo`) missing from the plain response. Intercepting routes built only from Server Components load no new chunks, so they were missed before. (`lazyload`, `run`)
 
 ## 2.1.0-alpha.5 - 2026-11-26
