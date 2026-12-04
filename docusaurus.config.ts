@@ -6,7 +6,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 
 const config: Config = {
     title: "JS Recon",
-    tagline: "Reconnaissance tool for JavaScript Apps",
+    tagline: "Reverse-engineer the modern web",
     favicon: "img/favicon.ico",
 
     // Future flags, see https://docusaurus.io/docs/docs/api/docusaurus-config#future
