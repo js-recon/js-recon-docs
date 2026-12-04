@@ -6,6 +6,12 @@ sidebar_position: 13
 
 This page tracks user-facing changes to js-recon, mirroring the `dev`-branch `CHANGELOG.md` in the tool's own repository.
 
+## 2.1.0-alpha.8 - 2026-12-04
+
+### Fixed
+
+- Include the browser plugin's `fs-extra` dependency in the npm package so browser-based scans work in global and container installations.
+
 ## 2.1.0-alpha.7 - 2026-12-03
 
 ### Security
