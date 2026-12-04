@@ -638,7 +638,7 @@ function SectionHeading({
 export default function Home(): ReactNode {
     return (
         <Layout
-            title="JS Recon — Blackbox JS Enumeration & SAST"
+            title="JS Recon — Reverse-engineer the modern web"
             description="JS Recon crawls, maps, and statically analyzes JavaScript in any target — surfacing endpoints, secrets, and dangerous sinks without needing source access."
         >
             {/* ── HERO ─────────────────────────────────────────────────── */}
@@ -721,7 +721,7 @@ export default function Home(): ReactNode {
                                         background: "var(--h-red)",
                                     }}
                                 />
-                                BLACKBOX JS ENUMERATION + SAST
+                                Reverse-engineer the modern web
                             </div>
 
                             <h1
