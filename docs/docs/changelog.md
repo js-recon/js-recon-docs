@@ -6,6 +6,16 @@ sidebar_position: 13
 
 This page tracks user-facing changes to js-recon, mirroring the `dev`-branch `CHANGELOG.md` in the tool's own repository.
 
+## 2.1.0-alpha.9 - 2026-12-04
+
+### Fixed
+
+- Include native binaries for all supported platforms in the npm package, restoring Homebrew installation on macOS.
+
+### Changed
+
+- Update the JS Recon tagline to “Reverse-engineer the modern web”.
+
 ## 2.1.0-alpha.8 - 2026-12-04
 
 ### Fixed
