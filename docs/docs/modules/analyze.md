@@ -112,6 +112,8 @@ The bundled rules detect both request-level misconfigurations (for example, miss
 | `interceptors`    | `object[]` | `taintwire analyze` only, when present: conditions before the sink ([details](./taintwire.md#conditions-before-the-sink)).                                     |
 | `confinements`    | `object[]` | `taintwire analyze` only, when present: where the value lands in the sink ([details](./taintwire.md#where-the-value-lands)).                                   |
 | `explanation`     | `object`   | `taintwire analyze` only, when present: the reasons from interceptors and from confinements, kept apart ([details](./taintwire.md#why-a-finding-may-be-safe)). |
+| `suppressed`      | `boolean`  | taintwire findings: `true` when the query pack explains the finding as safe ([details](./taintwire.md#why-a-finding-may-be-safe)).                             |
+| `suppressReason`  | `string`   | taintwire findings, when suppressed: the interceptor or confinement rows that explain it.                                                                      |
 
 ### `message` format
 
