@@ -79,7 +79,7 @@ In the SARIF file:
 - Each interceptor is one more related location (`id` 2 and up), with a message such as `interceptor: if, must be true` or `interceptor: check: contains "http:"`. A guard is also a step of the code flow between source and sink, with `kinds: ["branch"]`. `properties.interceptors` lists them all with `kind`, `text`, `file`, `line`, `column`, `code` and, for a barrier row, `barrier` (the reason).
 - Each confinement is a related location after the interceptors, with a message such as `confinement: path, after "/login?next="`. `properties.confinements` lists them with the same fields. Confinements are not steps of the code flow.
 - `properties.explanation` is the finding's `explanation` (see [Why a finding may be safe](#why-a-finding-may-be-safe)).
-- A suppressed finding has `suppressions: [{ "kind": "external", "status": "accepted", "justification": "<suppressReason>" }]`, SARIF's own field, so SARIF viewers show it as suppressed.
+- A suppressed finding has `suppressions: [{ "kind": "external", "status": "accepted", "justification": "<suppressReason>" }]`, the native SARIF field, so SARIF viewers show it as suppressed.
 - `startLine` and `startColumn` start at 1. The console output counts columns from 0, so it shows each column as one less than the SARIF file.
 
 ```json
