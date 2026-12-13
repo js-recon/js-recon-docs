@@ -6,6 +6,33 @@ sidebar_position: 13
 
 This page tracks user-facing changes to js-recon, mirroring the `dev`-branch `CHANGELOG.md` in the tool's own repository.
 
+## 2.1.0-alpha.10 - 2026-12-13
+
+### Security
+
+- Override `css-what` to 8.1.0 to address `GHSA-4x64-245j-54h4`, `GHSA-2xp8-p559-r942` and `GHSA-9j36-46c5-8qff` (stack overflow on deeply nested selectors) in the `cheerio` dependency tree.
+
+### Added
+
+- `taintwire analyze --show-explained-fp` prints findings that the query pack explains as safe. By default, a finding with an interceptor or confinement row that the pack declares a `barrier` is hidden from the console, and a count line says how many were hidden. (`taintwire`)
+- Every taintwire finding in `taintwire.json`, `analyze.json` and SARIF has `suppressed` and, when suppressed, `suppressReason`. SARIF results also carry native `suppressions`. Findings from `analyze`/`run --analyze-taintwire` (YAML rules) are never suppressed. (`analyze`, `run`, `taintwire`)
+
+### Changed
+
+- Removed `taintwire analyze --suppress-confined`. The query pack now decides which interceptor and confinement rows are a barrier (taintwire-queries `lib/barriers.pgq`, v0.2.2 or later), in place of the confinement table built into js-recon. Interceptors can now be barriers too, and the `explanation` reports `barrier` for both sides. (`taintwire`)
+- In a `.tw`, a finding reported without a barrier by a later unit replaces a suppressed copy at the same place. (`taintwire`)
+- Use taintwire 0.2.0-alpha.9: annotation rows may return a `barrier`, query results are cached within a run, and flow searches stop at the rule's `maxHops`. (`analyze`, `run`, `taintwire`)
+
+## 2.1.0-alpha.9 - 2026-12-04
+
+### Fixed
+
+- Include native binaries for all supported platforms in the npm package, restoring Homebrew installation on macOS.
+
+### Changed
+
+- Update the JS Recon tagline to “Reverse-engineer the modern web”.
+
 ## 2.1.0-alpha.8 - 2026-12-04
 
 ### Fixed
@@ -74,7 +101,7 @@ This page tracks user-facing changes to js-recon, mirroring the `dev`-branch `CH
 
 ### Security
 
-- `hono` is overridden to 4.13.19 (GHSA-4m76-xfj5-7975 and others), a dependency of `@modelcontextprotocol/sdk`. (`mcp`)
+- `hono` is overridden to 4.13.19 (`GHSA-4m76-xfj5-7975` and others), a dependency of `@modelcontextprotocol/sdk`. (`mcp`)
 
 ## 2.1.0-alpha.3 - 2026-11-09
 
@@ -107,6 +134,123 @@ This page tracks user-facing changes to js-recon, mirroring the `dev`-branch `CH
 ### Fixed
 
 - `mcp --server` no longer prints the banner. The banner is an image written to stdout, which is the server's JSON-RPC channel, so MCP clients got a corrupted stream. (`mcp`)
+
+## 2.1.0-alpha.1 - 2026-10-21
+
+### Added
+
+- `js-recon.db` now has a `raw_files` table holding the JavaScript files `lazyload` downloaded, so the database is a self-contained export of a session. Each row stores the file's path (relative to the database's directory), the URL it was downloaded from, and its contents. `run` fills it automatically; the `report` module fills it when given the new `-d/--js-dir <dir>` option (the MCP `report` tool takes `jsDir`). In a batch run the combined database gets the same table with a `domain` column. (`report`, `run`)
+- New `--map-taintwire` flag on `map` and `run` resolves API calls with [taintwire](https://taintwire.js-recon.io) instead of the Babel resolvers, for every tech (`next`, `react`, `vue`/Nuxt, `svelte`, `angular`). taintwire loads the JavaScript files (for Next.js, each webpack/Turbopack module) into a graph of their syntax tree and value flow, and Cypher queries find the calls and trace where their URL, method, headers and body come from: `fetch` and `$fetch`, a `fetch` passed in by destructuring (SvelteKit `load`), Nuxt's compiled `useFetch`, `XMLHttpRequest`, HTTP clients (`.get`/`.post`/..., prefixed with the `baseURL` of the `create()` call the client comes from), `({ url, method })` config-object calls such as `axios({...})` and `new X({...})`, and Next.js Server Actions. It follows local wrappers to each caller, so a wrapper called with two paths yields both URLs. The Babel resolvers moved to `src/map/babel-legacy/` with no change in behavior, and are still the default. (`map`, `run`)
+- OpenAPI output keeps `{param}` placeholders of absolute URLs as path parameters instead of percent-encoding them to `%7Bparam%7D`. (`map`)
+
+### Changed
+
+- `report` now creates any missing tables in an existing `js-recon.db`, so a database from an older version gains new tables such as `raw_files` instead of failing on insert. (`report`)
+- A batch run (`-u <file>`) in which some targets fail now exits with code `36` instead of `1`, after printing `[!] Batch completed: <failed> of <total> targets failed`. The targets that succeeded have already written their output and been merged into the batch's `js-recon.db`, so a caller can keep them instead of discarding the whole run. A batch in which every target fails, or one stopped by an error outside the per-target loop, still exits with `1`. (`run`)
+
+### Fixed
+
+- An Angular target whose script URLs all answered with an HTML fallback page made `map` fail with `ENOENT ... scandir` on the host directory lazyload never created, which failed the target and, in a batch, the whole run's exit code. In a batch run the same target instead went through `map`, `analyze` and `report` with no files. The target now ends after lazyload with a notice in both modes, as a generic target without JavaScript does. (`run`)
+
+## 2.0.1 - 2026-10-20
+
+### Security
+
+- Bumped `hono` to 4.13.13 (`GHSA-5r4p-p66f-jhc7`, via `@modelcontextprotocol/sdk`) and the dev dependency `vite` to 8.3.4 (`GHSA-698v-4r3x-3vcv`, `GHSA-r825-w8mm-5pxw`, `GHSA-587h-7wmj-h5pm`, via `vitest`).
+
+### Changed
+
+- 2.0.1 promotes 2.0.1-beta.8 to stable with no code changes apart from the dependency updates above. See the 2.0.1-alpha.* and 2.0.1-beta.* entries below for what changed since 1.4.4.
+
+## 2.0.1-beta.8 - 2026-10-17
+
+### Fixed
+
+- `lazyload` and `run` no longer treat ordinary pages from sites with Cloudflare JavaScript Detections (Bot Fight Mode / Bot Management) as challenges. Cloudflare injects its `/cdn-cgi/challenge-platform/scripts/jsd/main.js` beacon into every page it serves successfully, and that path matched the challenge-platform marker, so every crawled page started a headless-browser retry that could never "clear" it. A 200-page generic crawl spent about 20 minutes per target this way. Real interstitials are still detected by their `.../orchestrate/chl_page/...` script, challenge title, `_cf_chl_opt` or `cf-mitigated: challenge` header. (`proxy`, `utility`)
+- The CDN/WAF headless-browser fallback reuses one browser, with a fresh browser context per request, instead of launching Chrome for every blocked request. After 3 consecutive challenges the browser cannot clear on a host, it stops retrying that host for the rest of the run. In the Docker image every launch left Chrome's helper processes behind as zombies; one long Kubernetes crawl launched about 5,300 browsers and leaked about 55,000 zombie processes until the node ran out of PIDs and evicted the pod. (`utility`)
+- The lazyload hard timeout (`--lazyload-timeout`) now stops `next_routerStateForge` and every other batch built on `runWithConcurrency` or the raw request helper. They ignored the timeout and kept probing every remaining candidate route: on a large Next.js app the step logged "waiting for in-flight work" for about 2.5 hours after a 30-minute timeout. (`lazyload`, `utility`)
+- In a multi-target run, a target whose redirects end on a page another target already crawled with the generic crawler (wildcard-DNS subdomains, `http`/`https` pairs of one host) now skips the duplicate crawl instead of crawling the same site again. (`lazyload`)
+- A framework detection that times out or is cancelled no longer hands the previous target's intercepted URLs to the generic crawl, which downloaded the earlier target's JavaScript into the current target's output. (`lazyload`)
+- `lazyload` resolves a page's relative script, module-preload and link paths against the URL its redirects ended on, as a browser does: in the generic crawler, framework detection, and the React, Vue and Svelte page parsers. They resolved against the requested URL, so on a target that redirects elsewhere (`http` to `https`, an apex domain to `www`, a vanity host) relative scripts were requested from the wrong host, and a redirect that dropped the path returned the landing page in place of the script. Responses from `makeRequest` now carry the final URL in `response.url`, including those served from the response cache (a new `final_url` column, added to existing cache files) and from the headless-browser fallback. Only a target's own redirect decides where it lives: a crawled page that redirects elsewhere, such as to an SSO provider, contributes no scripts or links, so following a redirect never widens a crawl. (`lazyload`, `utility`)
+- The generic crawler no longer saves challenge pages, error pages or HTML fallbacks as `.js` files. Each download is checked first: a non-2xx response, a CDN/WAF challenge or block, or an HTML document body is skipped and reported as an invalid response. Any content type is still accepted, because some servers send real JavaScript as `text/html`. A crawled page that is still a CDN/WAF challenge after the fallbacks contributes no scripts, since they belong to the challenge rather than the site. (`lazyload`)
+
+### Changed
+
+- The Docker images now run js-recon under `tini` (`tini -s`), which reaps the helper processes Chrome leaves behind when a browser closes. Previously js-recon ran as PID 1 and never reaped them, so zombies piled up for as long as the container ran.
+
+## 2.0.1-beta.7 - 2026-10-11
+
+### Changed
+
+- Updated runtime dependencies: `marked` 16.1.2 to 18.1.0, `puppeteer` 25.9.0 to 25.13.0, `openai` 7.8.0 to 7.30.1, `@anthropic-ai/sdk` 0.122.0 to 0.132.1, `@aws-sdk/client-api-gateway` 3.1121.0 to 3.1147.0, `@babel/*` to 8.0.6/8.0.7, and patch updates to `chalk`, `inquirer`, `ollama`, `prettier`, `ws` and `yaml`. The Docker image now builds on `puppeteer/puppeteer` 25.12.0.
+
+## 2.0.1-beta.6 - 2026-10-09
+
+### Changed
+
+- Log messages on the normal recon path use neutral wording instead of `exploit`, `forged`, `bypass` and `bruteforcing` (for example `Raw exploit request failed` is now `Raw request failed`, and `Forged next-router-state-tree bypass` is now `Router-state request (content)`). AI coding and analysis agents were refusing to continue when this output was pasted into them. Only the wording changed; behavior, method names and `--include-methods`/`--exclude-methods` values are the same. (`lazyload`, `map`, `run`, `proxy`, `utility`)
+
+## 2.0.1-beta.5 - 2026-10-07
+
+### Security
+
+- Bumped `undici` to 7.30.0 (`GHSA-3wwx-pv8p-q78v`, `GHSA-pmjh-fq2x-6v4x`, `GHSA-r53p-7pc4-xj5r`, `GHSA-rfgv-xxqx-mfg5`, `GHSA-3xpg-4rpp-hhhm`, `GHSA-2jfj-6hjv-fm6j`, `GHSA-2gqq-gqf2-x968`, `GHSA-w293-vg96-wgc3`, `GHSA-8436-99hf-9mmv`, `GHSA-rx4f-c7p8-82vq`), `shell-quote` to 1.12.0 (`GHSA-pqg4-j6r4-53mv`) and `@modelcontextprotocol/sdk` to 1.32.1, and refreshed transitive dependencies (`proxy-addr`, `source-map-js`, `brace-expansion`, `fast-uri`, `ip-address`) to their patched versions.
+- Replaced `patch-package` with a small postinstall script (`scripts/postinstall-patch.mjs`) that applies the same `puppeteer-extra-plugin-user-data-dir` fix for `rimraf@6`. This removes the `patch-package` → `find-yarn-workspace-root` → `micromatch` → `braces` chain, which has no patched `braces` release (`GHSA-vfj7-8cjw-p6xm`).
+
+### Fixed
+
+- Puppeteer now routes the `oxylabs` proxy method through the same datacenter entry endpoint as every other request, `dc.oxylabs.io:8000`. When the method moved to the datacenter proxy scheme, only the request path changed. Browser launches still pointed `--proxy-server` at the residential entry endpoint `pr.oxylabs.io:7777` while authenticating with the datacenter username. (`proxy`, `lazyload`, `run`)
+
+### Added
+
+- The Oxylabs entry endpoint is configurable as `host:port`, and still defaults to the datacenter endpoint `dc.oxylabs.io:8000`. Set it with `oxylabs.endpoint` in the YAML config (used by `--oxylabs-waf-fallback`), with `endpoint` in the `oxylabs` block of a proxy config file, with `proxy -i --oxylabs-endpoint`, or with `JS_RECON_OXYLABS_ENDPOINT`, which overrides both files unless `--ignore-proxy-env` is set. Requests and Puppeteer launches both use it. A value with a scheme, credentials, a path or no port is rejected before any request is sent, as is a numeric host that is not a plain IPv4 address (an octet over 255, or an octal or hex form such as `010.0.0.1` that the URL parser would turn into another address). Because the endpoint receives the Oxylabs password, an endpoint in a proxy config file or the YAML config only receives a password from that same file, never one from the command line, the environment or the `proxy -i` prompt. (`proxy`, `lazyload`, `run`)
+
+## 2.0.1-beta.4 - 2026-09-28
+
+### Fixed
+
+- `lazyload` no longer exits `33` with `TypeError: Response constructor: Invalid response status code 204` when a request returns HTTP `204`. The request helper rebuilds every buffered, cached or API Gateway response with a body, and the Fetch `Response` constructor rejects any body (even an empty one) for null-body statuses (`204`, `205`, `304`). These statuses are now rebuilt with a `null` body. (`lazyload`, `utility`)
+- `lazyload` no longer exits `34` with an unhandled `TypeError: Cannot read properties of undefined (reading 'e')` rejection when a Next.js page has `async` chunk URL builders. Every matched builder was run synchronously in the sandbox. An `async` builder depends on outer webpack runtime state, so it returned a Promise that rejected, and nothing awaited or caught it. The sandbox now catches a Promise returned by any builder and skips that builder's output. This applies to the Next.js, Nuxt.js, Vue.js and shared webpack chunk parsers. (`lazyload`)
+- `lazyload` no longer exits `33` with `TypeError: Cannot read properties of undefined (reading 'split')` when the Nuxt.js chunk URL builder is a map literal (for example, `function(t){return ({...})[t]+".js"}`). The AST parser assumed every builder reads a public-path member such as `f.p` and indexed the first one without checking it existed. Builders with no such member are self-contained, so they now run as-is (with a warning) and their chunks are still collected. (`lazyload`)
+- `run` and `lazyload` no longer exit `34` with an unhandled `Protocol error (Network.setUserAgentOverride): Target closed` rejection when framework detection times out while the browser page is still being set up. The stealth plugin sends that user-agent override without awaiting it, so closing the browser on cancellation left a rejection nothing could catch, and detection also started a second close that raced the first. Cancellation now owns a single awaited close, and `Target closed` errors are treated as expected only while that close is running (plus a 1-second grace window). Any other unhandled rejection still exits `34`. (`lazyload`, `run`)
+- `run` and `lazyload` no longer die with Node's exit `13` ("unsettled top-level await") after the lazyload hard timeout or framework-detection timeout fires. Framework detection waited without limit for every response body the browser captured, and a body read can stay pending forever once cancellation closes the browser (or for a streaming response that never ends). Detection now waits at most 10 seconds for captured bodies after page load, and at most 1 second once cancelled, then abandons the rest, so the run moves on with what was already downloaded. (`lazyload`, `run`)
+- `map` no longer runs out of heap memory (exit `134`) while resolving `fetch` calls in a single large React, Vue.js, Svelte/Astro or Angular bundle that is still under the 8 MB file-size limit. Each pass of the `fetch` resolver kept its parsed file's Babel AST alive after the pass finished. Two things held it: the parse was an inline local of the async resolver, which stays reachable until the resolver returns, and each saved call site's outer-function chain still pointed at AST nodes. A Babel AST plus its path/scope caches can be around 200 times its source size, so a few-MB bundle had two copies pinned before the caller-resolution pass parsed a third. Per-file parsing now runs in its own function, and saved call sites drop every AST node reference in the chain (the `XMLHttpRequest` resolver too). Only one file's AST is alive at a time. (`map`)
+- `map` no longer runs out of heap memory (exit `134`) in the Vue.js HTTP client cross-file resolution pass on sites with many JavaScript chunks. The resolver parsed every downloaded chunk and kept all of their Babel ASTs alive in its module index. The index now stores only module IDs and file paths, and parsed chunks are held in an LRU cache capped by retained AST size (1,000,000 Babel nodes, not a file count, so a few very large chunks can't blow the heap either). Evicted chunks are re-parsed when needed. (`map`)
+- `map` no longer runs out of heap memory (exit `134`) while resolving Vue.js `XMLHttpRequest` (and `fetch`/HTTP client) callers, before the cross-file pass above even starts. The caller lookup parsed every candidate file on its first search, including files that could not contain the caller, and kept every Babel AST for the rest of the pass. The existing 50 MB cap only limited raw source size, and a Babel AST is many times larger than its source. The lookup now parses a file only when it contains a candidate call, and it keeps parsed files in an LRU cache capped at 4 MB of source. Evicted files are re-parsed when needed, so caller coverage stays the same. (`map`)
+- `run` no longer exits `1` after a completed analysis when the optional post-report refactor fails. A React webpack chunk with a duplicate lexical declaration (for example, two `const` bindings of the same name in one scope) made Babel's traverse throw `TypeError: Duplicate declaration`, which aborted the whole refactor and the run. The `react-webpack` refactor now logs and skips only the offending chunk, and `run` treats any refactor failure as a warning for every framework branch, since lazyload, map, analyze and report have already finished. (`refactor`, `run`)
+- A corrupt or stale cached banner logo (`~/.js-recon/logo.png`) no longer aborts the CLI at startup, before any command runs. The logo render error (for example, `Could not find MIME for Buffer`) escaped the banner and crashed the process with exit `255`. The banner image is now best-effort: a render failure is ignored, the bad cache file is deleted so the next run downloads it again, and the text banner and command still run. A write error while downloading the logo is also caught instead of crashing. (`utility`)
+- Upgraded `better-sqlite3` from `12.5.0` to `13.0.3`. 12.x only shipped per-ABI prebuilt binaries and had none for Node.js 26 (`NODE_MODULE_VERSION 147`), where building from source also failed, so the response cache database (`.resp_cache.db`) couldn't open and every module logged `Could not open response cache database`. 13.x is built on N-API and bundles its prebuilt binaries in the package, so one binary works across Node.js versions without a rebuild. This also drops the deprecated `prebuild-install` dependency tree. (`utility`, `report`)
+
+### Security
+
+- Pinned every dependency to an exact version: all `^` ranges in `package.json` (`dependencies`, `devDependencies`, `overrides`) are replaced with the exact versions already resolved in the lockfile, and a new `.npmrc` sets `save-exact=true` so future installs stay pinned.
+- `package-lock.json` is replaced by `npm-shrinkwrap.json`. A `package-lock.json` is ignored when the package is installed from npm (`npm install -g @js-recon/js-recon`), so users' transitive dependencies could still float to newer, unreviewed versions. `npm-shrinkwrap.json` is published with the package and pins the whole dependency tree, with each tarball checked against its sha512 `integrity` hash. The `Dockerfile` and the release CI's `depx audit` step now use `npm-shrinkwrap.json`.
+- Bumped the transitive `hono` dependency (via `@modelcontextprotocol/sdk`) from `4.13.0` to `4.13.9`, clearing moderate advisories `GHSA-gqvv-2mrq-wpjv`, `GHSA-g6gw-c38x-mqfc` and `GHSA-crvj-82cr-hjcx` that failed CI's `npm audit` gate.
+
+## 2.0.1-beta.3 - 2026-09-03
+
+### Changed
+
+- Bumped dependencies via Dependabot: `puppeteer`/`puppeteer-core` (Docker images, #179), the `actions/*` GitHub Actions group (#181), the npm minor/patch group covering 10 packages (#182), and `inquirer` to 14.0.2 (#176).
+- Removed the `@types/chalk` dev dependency — it's a deprecated stub package superseded by `chalk`'s own bundled type definitions (unused since the `chalk` v6 bump); nothing in `src/` referenced it (#177, closed instead of merged).
+
+### Fixed
+
+- Reverted `datatables.net-dt` back to `^2.3.8` after #175 bumped it to `3.0.1` — DataTables' styling package must match the core `datatables.net` library's major version, and `datatables.net` itself stayed on `^2.3.6`. `report`'s local asset path (`genHtml.ts`) resolves both from `node_modules`, so the mismatch would have shipped 2.x DataTables JS paired with 3.x CSS in generated HTML reports.
+
+### Security
+
+- Removed `safePath()` from `src/lazyLoad/sourcemap.ts`, an unused path-sanitization function whose single-pass `../` regex strip could leave a traversal sequence behind (CodeQL `js/incomplete-multi-character-sanitization`). The function had no callers anywhere in the codebase; the actual source-map output write path is already bounded correctly by `resolveSourceMapOutputPath()` in `src/sourcemaps/index.ts`. (`lazyload`)
+
+## 2.0.1-beta.2 - 2026-09-03
+
+### Added
+
+- New `--header-file <path>` option on `run`: a private-header alternative to `-H/--header` for credential-bearing headers. Unlike `-H`, which is sent with every request, a header from `--header-file` is only ever attached to a request whose destination origin exactly matches one of the URLs explicitly supplied via `-u` — never a cross-origin subresource, a redirect off that origin, or any AI/MCP/proxy call. The file must be owner-only (`chmod 600`), not a symlink, and contain 1-16 `Name: value` lines; any violation, or a collision with `-H`/`--header`, or combination with `--oxylabs-waf-fallback`/`--proxy-waf-fallback`, fails before any network activity (exit code `35`). (`run`)
+
+### Security
+
+- `--header-file` private headers are now withheld from plain-HTTP destinations, even when the origin exactly matches an explicitly supplied `-u` target. `getPrivateHeadersForUrl` (`src/utility/globals.ts`) — the single choke point every private-header call site routes through — now requires `https:` in addition to the existing origin-allowlist check, so a credential-bearing header can never be sent in cleartext. (`run`, `utility`)
 
 ## 2.0.1-beta.1 - 2026-08-17
 
