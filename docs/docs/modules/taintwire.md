@@ -38,7 +38,7 @@ The command loads every `.js` and `.mjs` file under the directory, recursively, 
 
 ### One graph per unit (`.tw`)
 
-With `-o graph.tw`, the command splits the files into units instead: each file plus the files that define the modules it loads, transitively. It writes each unit as its own PookieGraph and packs them, with a `manifest.json`, into one `.tw` file (a tar archive). `taintwire analyze` runs the rules on each unit's graph in turn and reports a finding once, even if several units contain it.
+With `-o graph.tw`, the command splits the files into units instead: each file plus the files that define the modules it loads, transitively. It writes each unit as its own PookieGraph and packs them, with a `manifest.json`, into one `.tw` file (a tar archive). `taintwire analyze` runs the rules on each unit's graph in turn and reports a finding once, even if several units contain it. If one unit reports a finding as suppressed and another reports it at the same place without a barrier, the copy without the barrier is kept.
 
 A `.tw` only saves memory when every unit is much smaller than the whole app. In most framework builds it isn't: a few framework and vendor chunks hold most of the code, and every unit loads them again. On Next.js and Angular builds, a `.tw` found the same results as a `.pg`, but it was 2 to 6 times larger and slower to build and analyze, and used more memory. Use a `.pg` unless the build is made of many large, independent chunks. A value that passes from one file through a shared module to another file is found only in a `.pg`.
 
@@ -65,7 +65,7 @@ js-recon taintwire analyze -g <file.pg|file.tw> [-q <file/dir>] [--output-json t
 
 Without `-q`, the command uses the [taintwire-queries](https://github.com/js-recon/taintwire-queries) pack. It downloads the pack's latest release to `~/.js-recon/taintwire-queries` the first time it runs. On later runs, it downloads the pack again when the `version.txt` there doesn't match the latest release, the same way `analyze` keeps `~/.js-recon/rules` up to date. `--disable-rules-version-check`, or the `JS_RECON_DISABLE_RULES_VERSION_CHECK=true` environment variable, skips that check once the pack is cached. The `-w-rules` Docker images ship the pack and set that variable, so they run without downloading it.
 
-The command evaluates the `.pgq` files in a sandbox (see below), validates them, and checks that every query compiles. It then opens the PookieGraph read-only and runs the rules. Each finding is printed with its location, the source it came from and the hop count, as with the taintwire engine. When a rule's sink lists interceptors (see [Conditions before the sink](#conditions-before-the-sink)), the conditions found are printed below it, and the same goes for confinements (see [Where the value lands](#where-the-value-lands)).
+The command evaluates the `.pgq` files in a sandbox (see below), validates them, and checks that every query compiles. It then opens the PookieGraph read-only and runs the rules. Each finding that isn't suppressed is printed with its location, the source it came from and the hop count, as with the taintwire engine. Suppressed findings are printed only with `--show-explained-fp` (see [Why a finding may be safe](#why-a-finding-may-be-safe)). When a rule's sink lists interceptors (see [Conditions before the sink](#conditions-before-the-sink)), the conditions found are printed below it, and the same goes for confinements (see [Where the value lands](#where-the-value-lands)).
 
 The findings are always written to `--output-json` (`taintwire.json`), in the same format as `analyze.json`. With `--output-sarif <file>`, they are also written to that file as a [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) log, which GitHub code scanning, the VS Code SARIF Viewer and other SARIF tools can read.
 
@@ -76,9 +76,9 @@ In the SARIF file:
 - `level` comes from the rule's severity: `critical` and `high` become `error`, `medium` becomes `warning`, and `low` and `info` become `note`. `properties.severity` keeps the original value.
 - `locations[0]` is the sink. Its `region.snippet.text` holds up to 300 characters of the sink's code.
 - When a rule follows a flow, `relatedLocations[0]` is the source and `codeFlows` lists the source and then the sink. `properties.hops` is the length of the flow.
-- Each interceptor is one more related location (`id` 2 and up), with a message such as `interceptor: if, must be true` or `interceptor: check: contains "http:"`. A guard is also a step of the code flow between source and sink, with `kinds: ["branch"]`. `properties.interceptors` lists them all with `kind`, `text`, `file`, `line`, `column` and `code`.
+- Each interceptor is one more related location (`id` 2 and up), with a message such as `interceptor: if, must be true` or `interceptor: check: contains "http:"`. A guard is also a step of the code flow between source and sink, with `kinds: ["branch"]`. `properties.interceptors` lists them all with `kind`, `text`, `file`, `line`, `column`, `code` and, for a barrier row, `barrier` (the reason).
 - Each confinement is a related location after the interceptors, with a message such as `confinement: path, after "/login?next="`. `properties.confinements` lists them with the same fields. Confinements are not steps of the code flow.
-- `properties.explanation` is the finding's `explanation` (see [Why a finding may be safe](#why-a-finding-may-be-safe)). A row the query pack declares a barrier has a `barrier` field with the reason.
+- `properties.explanation` is the finding's `explanation` (see [Why a finding may be safe](#why-a-finding-may-be-safe)).
 - A suppressed finding has `suppressions: [{ "kind": "external", "status": "accepted", "justification": "<suppressReason>" }]`, SARIF's own field, so SARIF viewers show it as suppressed.
 - `startLine` and `startColumn` start at 1. The console output counts columns from 0, so it shows each column as one less than the SARIF file.
 
@@ -128,7 +128,7 @@ url
       inline-0.js:4:61 contains "https:": url.indexOf('https:') > -1
 ```
 
-A guard line gives the condition and whether it must be true or false. The lines under it describe the checks inside it, each as written: a `!` around a check, or the guard's polarity, still applies. In `taintwire.json`, each finding has them in `interceptors`, as `kind`, `text`, `location` and `code`.
+A guard line gives the condition and whether it must be true or false. The lines under it describe the checks inside it, each as written: a `!` around a check, or the guard's polarity, still applies. In `taintwire.json`, each finding has them in `interceptors`, as `kind`, `text`, `location` and `code`, and `barrier` (the reason) on a barrier row.
 
 ### Where the value lands
 
@@ -168,7 +168,7 @@ The query pack decides which interceptors and confinements make a finding safe. 
 | `sanitizer`: `fixed alternatives`                           | Always.                                                                                                                                                        |
 | `sanitizer`: `allowlisted`                                  | The check is `x in table`, `x === value`, or `has`/`hasOwnProperty`/`includes` with `x` as the argument.                                                       |
 
-Guards, checks, `message-auth`, `url-encoded` (where the encoded value lands decides, and the confinements read that) and `host` are never a barrier. For `insecure_randomness` and `cleartext_password_exposure`, nothing is.
+Guards, checks, `gate`, `message-auth`, `parse`, `string`, `url-encoded` (where the encoded value lands decides, and the confinements read that) and `host` are never a barrier. For `insecure_randomness` and `cleartext_password_exposure`, nothing is, and for `open_redirect_location_parts` and `storage_url` no confinement is.
 
 A finding with a barrier row is suppressed. By default it isn't printed, and a count line is printed at the end:
 
@@ -182,6 +182,8 @@ With `--show-explained-fp`, suppressed findings are printed too, each followed b
 ```text
 [i] suppressed: true, confinement query: the value lands in the query of a fixed URL
 ```
+
+The count line at the end then reads `[i] 4 of them explained by an interceptor or confinement (suppressed: true)`.
 
 The output files always hold every finding. Each finding in `taintwire.json` has:
 
@@ -205,7 +207,7 @@ Interceptors and confinements give separate reasons, so `explanation` keeps them
 }
 ```
 
-In `interceptors` and `confinements`, a barrier row also has a `barrier` field with its reason. A query pack without barrier rows, or a taintwire engine older than the one that returns them, suppresses nothing.
+In `interceptors` and `confinements`, a barrier row also has a `barrier` field with its reason. Suppression needs taintwire 0.2.0-alpha.9 or later (bundled since js-recon 2.1.0-alpha.10) and taintwire-queries v0.2.2 or later. With an older engine or pack, no row has a barrier and every finding has `suppressed: false`.
 
 - Exits with code 39 if the PookieGraph doesn't exist, or if a `.tw` file's `manifest.json` is missing, malformed or lists no graphs.
 - Exits with code 40 if a `.pgq` file is invalid or a query doesn't compile.

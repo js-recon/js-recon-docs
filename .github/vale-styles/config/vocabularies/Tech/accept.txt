@@ -142,3 +142,4 @@ unconfigured
 [Rr]ollup
 unminified
 prefilter(ed|s)?
+[Ii]nterstitials?
