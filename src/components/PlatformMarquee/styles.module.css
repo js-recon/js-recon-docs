@@ -1,16 +1,16 @@
 .strip {
     width: 100%;
     padding: 28px 0 26px;
-    border-top: 1px solid var(--h-border);
-    border-bottom: 1px solid var(--h-border);
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
 }
 
 .eyebrow {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--h-text-3);
+    color: var(--color-muted);
     text-align: center;
     margin: 0 0 22px;
 }
@@ -82,19 +82,19 @@
     gap: 9px;
     padding: 4px 40px;
     flex-shrink: 0;
-    color: var(--h-text-3);
+    color: var(--color-muted);
     transition: color 0.2s ease;
     cursor: pointer;
     text-decoration: none;
 }
 
 .logo:hover {
-    color: var(--brand-color, oklch(0.8 0.004 250));
+    color: var(--brand-color);
     text-decoration: none;
 }
 
 .logo:focus-visible {
-    outline: 2px solid oklch(0.75 0.14 210);
+    outline: 2px solid var(--color-primary);
     outline-offset: 4px;
     border-radius: 4px;
 }
@@ -109,16 +109,16 @@
 }
 
 .name {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-family: var(--font-mono);
     font-size: 9px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: var(--h-text-3);
+    color: var(--color-muted);
     transition: color 0.2s ease;
 }
 
 .logo:hover .name {
-    color: var(--brand-color, oklch(0.6 0.004 250));
+    color: var(--brand-color);
     opacity: 0.75;
 }

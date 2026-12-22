@@ -18,14 +18,12 @@ const PIPELINE_STEPS = [
 interface Capability {
     title: string;
     desc: ReactNode;
-    accent: string;
     icon: ReactNode;
 }
 
 const CAPABILITIES: Capability[] = [
     {
         title: "Lazyload every chunk",
-        accent: "var(--h-red)",
         desc: "Crawl and download every dynamically-loaded JavaScript file — Next.js, Nuxt, Svelte, Angular, Vue, and React — not just what ships on first paint.",
         icon: (
             <path
@@ -39,7 +37,6 @@ const CAPABILITIES: Capability[] = [
     },
     {
         title: "Vulnerability detection",
-        accent: "var(--h-amber)",
         desc: (
             <>
                 The <code>analyze</code> module runs AST and request rules over
@@ -67,7 +64,6 @@ const CAPABILITIES: Capability[] = [
     },
     {
         title: "WAF bypass via IP rotation",
-        accent: "var(--h-green)",
         desc: (
             <>
                 Route requests through AWS API Gateway, SOCKS5/HTTP, or Oxylabs
@@ -95,7 +91,6 @@ const CAPABILITIES: Capability[] = [
     },
     {
         title: "Framework-aware analysis",
-        accent: "var(--h-accent)",
         desc: "Next.js, React, Vue, Svelte, Astro, and Angular each get a tailored crawl, function map, and endpoint pipeline instead of one generic pass.",
         icon: (
             <path
@@ -108,7 +103,6 @@ const CAPABILITIES: Capability[] = [
     },
     {
         title: "Function & endpoint mapping",
-        accent: "var(--h-accent)",
         desc: (
             <>
                 Index every function and resolve <code>fetch</code>, Axios, and
@@ -156,7 +150,6 @@ const CAPABILITIES: Capability[] = [
     },
     {
         title: "Automate in CI",
-        accent: "var(--h-green)",
         desc: "Run on every build with the GitHub Action or the GitLab CI template — surface source maps, exposed endpoints, and client-side bugs before defenders notice.",
         icon: (
             <>
@@ -183,10 +176,6 @@ interface Integration {
     label: string;
     tagline: string;
     href: string;
-    /** Icon-tile accent (theme-aware, sits on a light or dark card) */
-    accent: string;
-    /** Command-highlight accent (always on the dark command strip, fixed) */
-    cmdAccent: string;
     icon: ReactNode;
     /** true if the SVG uses fill instead of stroke */
     filled?: boolean;
@@ -201,19 +190,12 @@ interface Integration {
 
 const CATEGORY_ORDER = ["Local", "Containers", "CI / CD", "Infra & agents"];
 
-const CYAN = "oklch(0.75 0.14 210)";
-const AMBER = "oklch(0.78 0.15 75)";
-const RED = "oklch(0.65 0.19 25)";
-const PURPLE = "oklch(0.72 0.13 300)";
-
 const INTEGRATIONS: Integration[] = [
     {
         category: "Local",
         label: "npm CLI",
         tagline: "Global install for local recon",
         href: "https://www.npmjs.com/package/@js-recon/js-recon",
-        accent: "var(--h-accent)",
-        cmdAccent: CYAN,
         icon: (
             <>
                 <path
@@ -241,8 +223,6 @@ const INTEGRATIONS: Integration[] = [
         label: "Homebrew",
         tagline: "macOS & Linux via the tap",
         href: "https://github.com/js-recon/homebrew-tap",
-        accent: "var(--h-accent)",
-        cmdAccent: CYAN,
         icon: (
             <path
                 d="M3 10h18M3 10l2-6h14l2 6M3 10v8a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-8"
@@ -261,8 +241,6 @@ const INTEGRATIONS: Integration[] = [
         label: "Docker Hub",
         tagline: "Zero-dependency container",
         href: "https://github.com/js-recon/js-recon/pkgs/container/js-recon",
-        accent: "var(--h-amber)",
-        cmdAccent: AMBER,
         icon: (
             <>
                 <rect
@@ -291,8 +269,6 @@ const INTEGRATIONS: Integration[] = [
         label: "GHCR",
         tagline: "Same image, mirrored on GitHub",
         href: "https://github.com/js-recon/js-recon/pkgs/container/js-recon",
-        accent: "var(--h-amber)",
-        cmdAccent: AMBER,
         icon: (
             <path
                 d="M12 2 3 6v6c0 5 4 8.5 9 10 5-1.5 9-5 9-10V6l-9-4Z"
@@ -311,8 +287,6 @@ const INTEGRATIONS: Integration[] = [
         label: "GitHub Action",
         tagline: "Drop into any GitHub workflow",
         href: "https://github.com/marketplace/actions/js-recon",
-        accent: "var(--h-red)",
-        cmdAccent: RED,
         ci: true,
         highlighted: true,
         filled: true,
@@ -328,8 +302,6 @@ const INTEGRATIONS: Integration[] = [
         label: "GitLab CI",
         tagline: "Include the pipeline template",
         href: "https://gitlab.com/shriyanss/js-recon-gitlab-ci",
-        accent: "var(--h-amber)",
-        cmdAccent: AMBER,
         ci: true,
         icon: (
             <path
@@ -348,8 +320,6 @@ const INTEGRATIONS: Integration[] = [
         label: "Terraform",
         tagline: "Run on AWS, Azure, GCP & other cloud providers",
         href: "https://registry.terraform.io/modules/js-recon/js-recon",
-        accent: PURPLE,
-        cmdAccent: AMBER,
         icon: (
             <>
                 <path
@@ -376,8 +346,6 @@ const INTEGRATIONS: Integration[] = [
         label: "MCP server",
         tagline: "Drive it from Claude & agents",
         href: "/docs/docs/modules/mcp",
-        accent: "var(--h-accent)",
-        cmdAccent: CYAN,
         icon: (
             <>
                 <rect
@@ -416,15 +384,15 @@ function CommandRow({ it }: { it: Integration }) {
                 gap: "10px",
                 padding: "9px 10px 9px 12px",
                 borderRadius: "7px",
-                background: "var(--h-code-bg)",
-                border: "1px solid var(--h-term-border)",
+                background: "var(--terminal-surface)",
+                border: "1px solid var(--terminal-raised)",
             }}
         >
             <code
                 style={{
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontFamily: "var(--font-mono)",
                     fontSize: "12.5px",
-                    color: "var(--h-code-text)",
+                    color: "var(--terminal-ink)",
                     background: "transparent",
                     border: "none",
                     padding: 0,
@@ -433,12 +401,14 @@ function CommandRow({ it }: { it: Integration }) {
                 }}
             >
                 {it.prompt && (
-                    <span style={{ color: "var(--h-term-muted)" }}>
+                    <span style={{ color: "var(--terminal-muted)" }}>
                         {it.prompt}{" "}
                     </span>
                 )}
                 {it.cmdPlain}
-                <span style={{ color: it.cmdAccent }}>{it.cmdHi}</span>
+                <span style={{ color: "var(--terminal-keyword)" }}>
+                    {it.cmdHi}
+                </span>
                 {it.cmdPost}
             </code>
             <button
@@ -452,7 +422,9 @@ function CommandRow({ it }: { it: Integration }) {
                     setTimeout(() => setCopied(false), 1300);
                 }}
                 className={styles.copyBtn}
-                style={{ color: copied ? "var(--h-green)" : undefined }}
+                style={{
+                    color: copied ? "var(--terminal-success)" : undefined,
+                }}
             >
                 {copied ? (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
@@ -498,12 +470,10 @@ function IntegrationCard({ it }: { it: Integration }) {
             style={{
                 display: "block",
                 border: it.highlighted
-                    ? "1px solid oklch(0.65 0.19 25 / 0.35)"
-                    : "1px solid var(--h-border)",
-                borderRadius: "12px",
-                background: it.highlighted
-                    ? "oklch(0.65 0.19 25 / 0.06)"
-                    : "var(--h-card-raised)",
+                    ? "1px solid var(--color-accent)"
+                    : "1px solid var(--color-line)",
+                borderRadius: "var(--panel-radius)",
+                background: "var(--color-surface)",
                 padding: "20px 22px",
                 textDecoration: "none",
             }}
@@ -521,8 +491,8 @@ function IntegrationCard({ it }: { it: Integration }) {
                         width: "26px",
                         height: "26px",
                         borderRadius: "7px",
-                        background: `color-mix(in oklch, ${it.accent} 15%, transparent)`,
-                        color: it.accent,
+                        background: "var(--color-raised)",
+                        color: "var(--color-primary)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -542,7 +512,7 @@ function IntegrationCard({ it }: { it: Integration }) {
                     style={{
                         fontWeight: 700,
                         fontSize: "15px",
-                        color: "var(--h-text)",
+                        color: "var(--color-ink)",
                     }}
                 >
                     {it.label}
@@ -551,13 +521,12 @@ function IntegrationCard({ it }: { it: Integration }) {
                     <div
                         style={{
                             marginLeft: "auto",
-                            fontFamily: "'JetBrains Mono', monospace",
+                            fontFamily: "var(--font-mono)",
                             fontSize: "10.5px",
-                            fontWeight: 700,
                             padding: "2px 7px",
                             borderRadius: "5px",
-                            background: "oklch(0.65 0.19 25 / 0.16)",
-                            color: "var(--h-red)",
+                            background: "var(--color-raised)",
+                            color: "var(--color-accent)",
                         }}
                     >
                         CI
@@ -567,7 +536,7 @@ function IntegrationCard({ it }: { it: Integration }) {
             <div
                 style={{
                     fontSize: "13px",
-                    color: "var(--h-text-2)",
+                    color: "var(--color-muted)",
                     margin: "0 0 14px 36px",
                 }}
             >
@@ -597,9 +566,9 @@ function SectionHeading({
         <div style={{ textAlign: "center", marginBottom: "48px" }}>
             <div
                 style={{
-                    fontFamily: "'JetBrains Mono', monospace",
+                    fontFamily: "var(--font-mono)",
                     fontSize: "12px",
-                    color: "var(--h-accent)",
+                    color: "var(--color-primary)",
                     textTransform: "uppercase",
                     letterSpacing: "0.08em",
                     marginBottom: "12px",
@@ -613,7 +582,7 @@ function SectionHeading({
                     fontWeight: 800,
                     letterSpacing: "-0.02em",
                     margin: 0,
-                    color: "var(--h-text)",
+                    color: "var(--color-ink)",
                 }}
             >
                 {title}
@@ -622,7 +591,7 @@ function SectionHeading({
                 <p
                     style={{
                         fontSize: "16px",
-                        color: "var(--h-text-2)",
+                        color: "var(--color-muted)",
                         maxWidth: "600px",
                         margin: "16px auto 0",
                         lineHeight: 1.6,
@@ -642,42 +611,12 @@ export default function Home(): ReactNode {
             description="JS Recon crawls, maps, and statically analyzes JavaScript in any target — surfacing endpoints, secrets, and dangerous sinks without needing source access."
         >
             {/* ── HERO ─────────────────────────────────────────────────── */}
-            <div style={{ position: "relative", background: "var(--h-bg)" }}>
-                {/* Full-width gradient orbs — outside the max-width container */}
-                <div
-                    style={{
-                        position: "absolute",
-                        inset: 0,
-                        overflow: "hidden",
-                        pointerEvents: "none",
-                    }}
-                >
-                    <div
-                        style={{
-                            position: "absolute",
-                            top: "-120px",
-                            right: "-80px",
-                            width: "480px",
-                            height: "480px",
-                            borderRadius: "50%",
-                            background:
-                                "radial-gradient(circle, oklch(0.65 0.19 25 / 0.14), transparent 70%)",
-                        }}
-                    />
-                    <div
-                        style={{
-                            position: "absolute",
-                            top: "40px",
-                            left: "-100px",
-                            width: "420px",
-                            height: "420px",
-                            borderRadius: "50%",
-                            background:
-                                "radial-gradient(circle, oklch(0.75 0.14 210 / 0.12), transparent 70%)",
-                        }}
-                    />
-                </div>
-
+            <div
+                style={{
+                    position: "relative",
+                    background: "var(--color-canvas)",
+                }}
+            >
                 {/* Constrained content */}
                 <div
                     style={{
@@ -705,11 +644,11 @@ export default function Home(): ReactNode {
                                     gap: "8px",
                                     padding: "6px 12px",
                                     borderRadius: "999px",
-                                    background: "var(--h-chip)",
-                                    border: "1px solid var(--h-border)",
-                                    fontFamily: "'JetBrains Mono', monospace",
+                                    background: "var(--color-surface)",
+                                    border: "1px solid var(--color-line)",
+                                    fontFamily: "var(--font-mono)",
                                     fontSize: "12px",
-                                    color: "var(--h-accent)",
+                                    color: "var(--color-primary)",
                                     marginBottom: "24px",
                                 }}
                             >
@@ -718,7 +657,7 @@ export default function Home(): ReactNode {
                                         width: "6px",
                                         height: "6px",
                                         borderRadius: "50%",
-                                        background: "var(--h-red)",
+                                        background: "var(--color-accent)",
                                     }}
                                 />
                                 Reverse-engineer the modern web
@@ -731,7 +670,7 @@ export default function Home(): ReactNode {
                                     fontWeight: 800,
                                     letterSpacing: "-0.03em",
                                     margin: "0 0 20px",
-                                    color: "var(--h-text)",
+                                    color: "var(--color-ink)",
                                 }}
                             >
                                 Find what's hiding
@@ -743,7 +682,7 @@ export default function Home(): ReactNode {
                                 style={{
                                     fontSize: "18px",
                                     lineHeight: "1.6",
-                                    color: "var(--h-text-2)",
+                                    color: "var(--color-muted)",
                                     maxWidth: "460px",
                                     margin: "0 0 32px",
                                 }}
@@ -766,9 +705,9 @@ export default function Home(): ReactNode {
                                     to="/docs/docs/installation"
                                     style={{
                                         padding: "13px 22px",
-                                        borderRadius: "8px",
-                                        background: "var(--h-btn-bg)",
-                                        color: "var(--h-btn-fg)",
+                                        borderRadius: "var(--panel-radius)",
+                                        background: "var(--color-primary)",
+                                        color: "var(--color-on-primary)",
                                         fontWeight: 700,
                                         fontSize: "15px",
                                         textDecoration: "none",
@@ -782,14 +721,14 @@ export default function Home(): ReactNode {
                                     rel="noopener noreferrer"
                                     style={{
                                         padding: "13px 22px",
-                                        borderRadius: "8px",
-                                        border: "1px solid var(--h-border)",
+                                        borderRadius: "var(--panel-radius)",
+                                        border: "1px solid var(--color-control)",
                                         fontWeight: 700,
                                         fontSize: "15px",
                                         display: "flex",
                                         alignItems: "center",
                                         gap: "8px",
-                                        color: "var(--h-text)",
+                                        color: "var(--color-ink)",
                                         textDecoration: "none",
                                     }}
                                 >
@@ -814,11 +753,9 @@ export default function Home(): ReactNode {
                                     <div key={label}>
                                         <div
                                             style={{
-                                                fontFamily:
-                                                    "'JetBrains Mono', monospace",
-                                                fontWeight: 700,
+                                                fontFamily: "var(--font-mono)",
                                                 fontSize: "20px",
-                                                color: "var(--h-text)",
+                                                color: "var(--color-ink)",
                                             }}
                                         >
                                             {value}
@@ -826,7 +763,7 @@ export default function Home(): ReactNode {
                                         <div
                                             style={{
                                                 fontSize: "12px",
-                                                color: "var(--h-text-3)",
+                                                color: "var(--color-muted)",
                                                 textTransform: "uppercase",
                                                 letterSpacing: "0.04em",
                                             }}
@@ -841,11 +778,9 @@ export default function Home(): ReactNode {
                         {/* Terminal — stays dark in both themes */}
                         <div
                             style={{
-                                borderRadius: "12px",
-                                background: "var(--h-term-bg)",
-                                border: "1px solid var(--h-term-border)",
-                                boxShadow:
-                                    "0 30px 80px -20px oklch(0 0 0 / 0.6)",
+                                borderRadius: "var(--panel-radius)",
+                                background: "var(--terminal-surface)",
+                                border: "1px solid var(--terminal-raised)",
                                 overflow: "hidden",
                             }}
                         >
@@ -855,9 +790,9 @@ export default function Home(): ReactNode {
                                     alignItems: "center",
                                     gap: "8px",
                                     padding: "12px 16px",
-                                    background: "var(--h-term-header)",
+                                    background: "var(--terminal-raised)",
                                     borderBottom:
-                                        "1px solid var(--h-term-border)",
+                                        "1px solid var(--terminal-raised)",
                                 }}
                             >
                                 <div
@@ -865,7 +800,7 @@ export default function Home(): ReactNode {
                                         width: "11px",
                                         height: "11px",
                                         borderRadius: "50%",
-                                        background: "oklch(0.65 0.19 25)",
+                                        background: "var(--terminal-muted)",
                                     }}
                                 />
                                 <div
@@ -873,7 +808,7 @@ export default function Home(): ReactNode {
                                         width: "11px",
                                         height: "11px",
                                         borderRadius: "50%",
-                                        background: "oklch(0.78 0.15 75)",
+                                        background: "var(--terminal-muted)",
                                     }}
                                 />
                                 <div
@@ -881,16 +816,15 @@ export default function Home(): ReactNode {
                                         width: "11px",
                                         height: "11px",
                                         borderRadius: "50%",
-                                        background: "oklch(0.72 0.13 150)",
+                                        background: "var(--terminal-muted)",
                                     }}
                                 />
                                 <div
                                     style={{
                                         marginLeft: "8px",
-                                        fontFamily:
-                                            "'JetBrains Mono', monospace",
+                                        fontFamily: "var(--font-mono)",
                                         fontSize: "12px",
-                                        color: "var(--h-term-muted)",
+                                        color: "var(--terminal-muted)",
                                     }}
                                 >
                                     js-recon run -u https://app.example.com
@@ -899,40 +833,48 @@ export default function Home(): ReactNode {
                             <div
                                 style={{
                                     padding: "22px 20px",
-                                    fontFamily: "'JetBrains Mono', monospace",
+                                    fontFamily: "var(--font-mono)",
                                     fontSize: "13px",
                                     lineHeight: "1.9",
                                 }}
                             >
-                                <div style={{ color: "var(--h-term-muted)" }}>
+                                <div style={{ color: "var(--terminal-muted)" }}>
                                     $ js-recon run -u https://app.example.com
                                 </div>
-                                <div style={{ color: "oklch(0.75 0.14 210)" }}>
+                                <div
+                                    style={{ color: "var(--terminal-keyword)" }}
+                                >
                                     ✓ lazyload — 48 files fetched
                                 </div>
-                                <div style={{ color: "oklch(0.75 0.14 210)" }}>
+                                <div
+                                    style={{ color: "var(--terminal-keyword)" }}
+                                >
                                     ✓ strings — 312 paths, 19 endpoints
                                 </div>
-                                <div style={{ color: "oklch(0.75 0.14 210)" }}>
+                                <div
+                                    style={{ color: "var(--terminal-keyword)" }}
+                                >
                                     ✓ map — 1,204 functions indexed
                                 </div>
-                                <div style={{ color: "oklch(0.78 0.15 75)" }}>
+                                <div
+                                    style={{ color: "var(--terminal-warning)" }}
+                                >
                                     ⚠ analyze — 3 medium findings
                                 </div>
-                                <div style={{ color: "oklch(0.65 0.19 25)" }}>
+                                <div style={{ color: "var(--terminal-error)" }}>
                                     ✗ analyze — hardcoded AWS key in
                                     bundle.42a1.js
                                 </div>
-                                <div style={{ color: "oklch(0.65 0.19 25)" }}>
+                                <div style={{ color: "var(--terminal-error)" }}>
                                     ✗ analyze — eval() sink reachable from URL
                                     param
                                 </div>
-                                <div style={{ color: "var(--h-term-muted)" }}>
+                                <div style={{ color: "var(--terminal-muted)" }}>
                                     → report written to ./report.json
                                 </div>
                                 <div
                                     style={{
-                                        color: "var(--h-term-text)",
+                                        color: "var(--terminal-ink)",
                                         display: "flex",
                                         alignItems: "center",
                                         marginTop: "4px",
@@ -961,9 +903,9 @@ export default function Home(): ReactNode {
                         display: "grid",
                         gridTemplateColumns: "repeat(3, 1fr)",
                         gap: "1px",
-                        background: "var(--h-border)",
-                        border: "1px solid var(--h-border)",
-                        borderRadius: "16px",
+                        background: "var(--color-line)",
+                        border: "1px solid var(--color-line)",
+                        borderRadius: "var(--panel-radius)",
                         overflow: "hidden",
                     }}
                     className={styles.capGrid}
@@ -972,7 +914,7 @@ export default function Home(): ReactNode {
                         <div
                             key={cap.title}
                             style={{
-                                background: "var(--h-card)",
+                                background: "var(--color-surface)",
                                 padding: "32px",
                             }}
                         >
@@ -981,8 +923,8 @@ export default function Home(): ReactNode {
                                     width: "40px",
                                     height: "40px",
                                     borderRadius: "9px",
-                                    background: `color-mix(in oklch, ${cap.accent} 15%, transparent)`,
-                                    color: cap.accent,
+                                    background: "var(--color-raised)",
+                                    color: "var(--color-primary)",
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1003,7 +945,7 @@ export default function Home(): ReactNode {
                                     fontWeight: 700,
                                     fontSize: "17px",
                                     marginBottom: "10px",
-                                    color: "var(--h-text)",
+                                    color: "var(--color-ink)",
                                 }}
                             >
                                 {cap.title}
@@ -1012,7 +954,7 @@ export default function Home(): ReactNode {
                                 style={{
                                     fontSize: "14px",
                                     lineHeight: "1.65",
-                                    color: "var(--h-text-2)",
+                                    color: "var(--color-muted)",
                                 }}
                             >
                                 {cap.desc}
@@ -1040,17 +982,17 @@ export default function Home(): ReactNode {
                         <div
                             key={step.num}
                             style={{
-                                border: "1px solid var(--h-border)",
-                                borderRadius: "10px",
+                                border: "1px solid var(--color-line)",
+                                borderRadius: "var(--panel-radius)",
                                 padding: "20px 18px",
-                                background: "var(--h-card-raised)",
+                                background: "var(--color-surface)",
                             }}
                         >
                             <div
                                 style={{
-                                    fontFamily: "'JetBrains Mono', monospace",
+                                    fontFamily: "var(--font-mono)",
                                     fontSize: "12px",
-                                    color: "var(--h-text-3)",
+                                    color: "var(--color-muted)",
                                     marginBottom: "8px",
                                 }}
                             >
@@ -1061,7 +1003,7 @@ export default function Home(): ReactNode {
                                     fontWeight: 700,
                                     fontSize: "15px",
                                     marginBottom: "6px",
-                                    color: "var(--h-text)",
+                                    color: "var(--color-ink)",
                                 }}
                             >
                                 {step.name}
@@ -1069,7 +1011,7 @@ export default function Home(): ReactNode {
                             <div
                                 style={{
                                     fontSize: "13px",
-                                    color: "var(--h-text-2)",
+                                    color: "var(--color-muted)",
                                     lineHeight: "1.5",
                                 }}
                             >
@@ -1081,17 +1023,17 @@ export default function Home(): ReactNode {
                     {/* report — highlighted */}
                     <div
                         style={{
-                            border: "1px solid oklch(0.65 0.19 25 / 0.4)",
-                            borderRadius: "10px",
+                            border: "1px solid var(--color-accent)",
+                            borderRadius: "var(--panel-radius)",
                             padding: "20px 18px",
-                            background: "oklch(0.65 0.19 25 / 0.08)",
+                            background: "var(--color-surface)",
                         }}
                     >
                         <div
                             style={{
-                                fontFamily: "'JetBrains Mono', monospace",
+                                fontFamily: "var(--font-mono)",
                                 fontSize: "12px",
-                                color: "var(--h-red)",
+                                color: "var(--color-accent)",
                                 marginBottom: "8px",
                             }}
                         >
@@ -1102,7 +1044,7 @@ export default function Home(): ReactNode {
                                 fontWeight: 700,
                                 fontSize: "15px",
                                 marginBottom: "6px",
-                                color: "var(--h-red)",
+                                color: "var(--color-accent)",
                             }}
                         >
                             report
@@ -1110,7 +1052,7 @@ export default function Home(): ReactNode {
                         <div
                             style={{
                                 fontSize: "13px",
-                                color: "var(--h-text-2)",
+                                color: "var(--color-muted)",
                                 lineHeight: "1.5",
                             }}
                         >
@@ -1139,11 +1081,10 @@ export default function Home(): ReactNode {
                         >
                             <div
                                 style={{
-                                    fontFamily: "'JetBrains Mono', monospace",
+                                    fontFamily: "var(--font-mono)",
                                     fontSize: "11px",
-                                    fontWeight: 700,
                                     letterSpacing: "0.08em",
-                                    color: "var(--h-text-3)",
+                                    color: "var(--color-muted)",
                                     textTransform: "uppercase",
                                 }}
                             >
@@ -1153,7 +1094,7 @@ export default function Home(): ReactNode {
                                 style={{
                                     flex: 1,
                                     height: "1px",
-                                    background: "var(--h-border)",
+                                    background: "var(--color-line)",
                                 }}
                             />
                         </div>
@@ -1166,7 +1107,7 @@ export default function Home(): ReactNode {
                             className={styles.integrationGrid}
                         >
                             {INTEGRATIONS.filter(
-                                (it) => it.category === cat
+                                (it) => it.category === cat,
                             ).map((it) => (
                                 <IntegrationCard key={it.label} it={it} />
                             ))}
@@ -1178,18 +1119,18 @@ export default function Home(): ReactNode {
                 <div
                     style={{
                         marginTop: "4px",
-                        borderRadius: "12px",
-                        background: "var(--h-code-bg)",
-                        border: "1px solid var(--h-term-border)",
+                        borderRadius: "var(--panel-radius)",
+                        background: "var(--terminal-surface)",
+                        border: "1px solid var(--terminal-raised)",
                         padding: "16px 20px",
-                        fontFamily: "'JetBrains Mono', monospace",
+                        fontFamily: "var(--font-mono)",
                         fontSize: "13.5px",
-                        color: "var(--h-code-text)",
+                        color: "var(--terminal-ink)",
                     }}
                 >
-                    <span style={{ color: "var(--h-term-muted)" }}>$</span> npm
-                    i -g @js-recon/js-recon{"  "}
-                    <span style={{ color: "var(--h-green)" }}>
+                    <span style={{ color: "var(--terminal-muted)" }}>$</span>{" "}
+                    npm i -g @js-recon/js-recon{"  "}
+                    <span style={{ color: "var(--terminal-success)" }}>
                         ✓ js-recon@{VERSION} installed
                     </span>
                 </div>

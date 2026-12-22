@@ -74,7 +74,7 @@ const LOGOS: Logo[] = [
         key: "ghcr",
         label: "GHCR",
         // GitHub brand is #181717 (near-black) — invert to white on dark bg
-        brandColor: "var(--h-text)",
+        brandColor: "var(--color-ink)",
         href: "https://github.com/js-recon/js-recon/pkgs/container/js-recon",
         svgContent: <path d={GITHUB_PATH} />,
     },
@@ -95,7 +95,7 @@ const LOGOS: Logo[] = [
     {
         key: "github-marketplace",
         label: "GitHub Marketplace",
-        brandColor: "var(--h-text)",
+        brandColor: "var(--color-ink)",
         href: "https://github.com/marketplace/actions/js-recon",
         svgContent: <path d={GITHUB_PATH} />,
     },
@@ -109,7 +109,7 @@ const LOGOS: Logo[] = [
     {
         key: "mcp",
         label: "MCP",
-        brandColor: "var(--h-text)",
+        brandColor: "var(--color-ink)",
         href: "https://js-recon.io/docs/modules/mcp",
         svgContent: <path d={MCP_PATH} />,
     },
@@ -144,7 +144,7 @@ const LOGOS: Logo[] = [
     {
         key: "nextjs",
         label: "Next.js",
-        brandColor: "var(--h-text)",
+        brandColor: "var(--color-ink)",
         href: "https://js-recon.io/docs/modules/lazyload",
         svgContent: <path d={NEXTJS_PATH} />,
     },

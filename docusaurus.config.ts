@@ -1,8 +1,53 @@
-import { themes as prismThemes } from "prism-react-renderer";
+import type { PrismTheme } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+// Used in both themes: the brand keeps the terminal surface dark.
+const terminal: PrismTheme = {
+    plain: {
+        color: "var(--terminal-ink)",
+        backgroundColor: "var(--terminal-surface)",
+    },
+    styles: [
+        {
+            types: ["comment", "prolog", "doctype", "cdata"],
+            style: { color: "var(--terminal-comment)" },
+        },
+        {
+            types: ["punctuation", "operator"],
+            style: { color: "var(--terminal-muted)" },
+        },
+        {
+            types: [
+                "keyword",
+                "builtin",
+                "function",
+                "class-name",
+                "tag",
+                "selector",
+                "property",
+                "attr-name",
+                "key",
+            ],
+            style: { color: "var(--terminal-keyword)" },
+        },
+        {
+            types: [
+                "string",
+                "char",
+                "attr-value",
+                "template-string",
+                "regex",
+                "number",
+                "boolean",
+                "constant",
+            ],
+            style: { color: "var(--terminal-string)" },
+        },
+    ],
+};
 
 const config: Config = {
     title: "JS Recon",
@@ -137,7 +182,7 @@ const config: Config = {
             ],
         },
         footer: {
-            style: "dark",
+            style: "light",
             links: [
                 {
                     title: "Docs",
@@ -216,8 +261,9 @@ const config: Config = {
             respectPrefersColorScheme: false,
         },
         prism: {
-            theme: prismThemes.dracula,
-            darkTheme: prismThemes.dracula,
+            theme: terminal,
+            darkTheme: terminal,
+            additionalLanguages: ["bash", "hcl"],
         },
     } satisfies Preset.ThemeConfig,
 };

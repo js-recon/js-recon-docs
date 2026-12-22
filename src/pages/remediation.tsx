@@ -60,7 +60,7 @@ export default function Remediation(): ReactNode {
             title="Remediation"
             description="Look up remediation guidance for a JS Recon rule ID"
         >
-            <header className={clsx("hero hero--primary", styles.heroBanner)}>
+            <header className={clsx("hero", styles.heroBanner)}>
                 <div className="container">
                     <Heading as="h1">Rule Remediation Lookup</Heading>
                     <p className="hero__subtitle">
@@ -82,7 +82,10 @@ export default function Remediation(): ReactNode {
                             padding: "0.75rem 1rem",
                             fontSize: "1rem",
                             borderRadius: "8px",
-                            border: "1px solid var(--ifm-color-emphasis-300)",
+                            border: "1px solid var(--color-control)",
+                            background: "var(--color-surface)",
+                            color: "var(--color-ink)",
+                            fontFamily: "inherit",
                             marginBottom: "1.5rem",
                         }}
                     />
@@ -90,11 +93,10 @@ export default function Remediation(): ReactNode {
                     {trimmed && (
                         <div
                             style={{
-                                backgroundColor:
-                                    "var(--ifm-background-surface-color-light)",
+                                backgroundColor: "var(--color-surface)",
                                 padding: "1.5rem",
                                 borderRadius: "8px",
-                                boxShadow: "var(--ifm-global-shadow-lw)",
+                                border: "1px solid var(--color-line)",
                             }}
                         >
                             <Heading
