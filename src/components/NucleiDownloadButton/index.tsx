@@ -317,10 +317,10 @@ export default function NucleiDownloadButton(): JSX.Element {
                 marginBottom: "1.5rem",
                 fontSize: "0.95rem",
                 fontWeight: 600,
-                color: "#fff",
+                color: "var(--color-on-primary)",
                 background: "var(--ifm-color-primary)",
                 border: "none",
-                borderRadius: "6px",
+                borderRadius: "var(--panel-radius)",
                 cursor: "pointer",
             }}
         >

@@ -124,7 +124,7 @@ export default function Labs(): ReactNode {
             title="Labs"
             description="Hands-on labs with video walkthroughs"
         >
-            <header className={clsx("hero hero--primary", styles.heroBanner)}>
+            <header className={clsx("hero", styles.heroBanner)}>
                 <div className="container">
                     <img
                         src={useBaseUrl("img/labs-banner.png")}
@@ -145,11 +145,10 @@ export default function Labs(): ReactNode {
                 <div
                     className={clsx("container")}
                     style={{
-                        backgroundColor:
-                            "var(--ifm-background-surface-color-light)",
+                        backgroundColor: "var(--color-surface)",
                         padding: "1.5rem",
                         borderRadius: "8px",
-                        boxShadow: "var(--ifm-global-shadow-lw)",
+                        border: "1px solid var(--color-line)",
                         marginBottom: "2rem",
                     }}
                 >

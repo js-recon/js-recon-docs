@@ -1,204 +1,141 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
+/* Brand kit 1.0.0 tokens, under the kit's own names. Change them in the kit
+   first, then copy them here. */
+@font-face {
+    font-family: "Manrope";
+    src: url("/fonts/manrope.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
 
-/* ── Shared tokens (theme-independent) ───────────────────────────── */
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/jetbrains.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
 :root {
-    --ifm-color-primary: oklch(0.62 0.14 210);
-    --ifm-color-primary-dark: oklch(0.58 0.14 210);
-    --ifm-color-primary-darker: oklch(0.55 0.14 210);
-    --ifm-color-primary-darkest: oklch(0.48 0.14 210);
-    --ifm-color-primary-light: oklch(0.68 0.14 210);
-    --ifm-color-primary-lighter: oklch(0.72 0.13 210);
-    --ifm-color-primary-lightest: oklch(0.78 0.12 210);
+    --identity-teal: #006b78;
 
-    --ifm-font-family-base:
-        "Manrope", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --ifm-font-family-monospace:
-        "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+    --terminal-surface: #10151d;
+    --terminal-raised: #202d39;
+    --terminal-ink: #ebf5f7;
+    --terminal-muted: #aac4c7;
+    --terminal-keyword: #72e0eb;
+    --terminal-string: #e3c560;
+    --terminal-comment: #a6bdbf;
+
+    --font-primary: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    --panel-radius: 20px;
+
+    --color-canvas: #f1f6f6;
+    --color-surface: #ffffff;
+    --color-raised: #e1efef;
+    --color-ink: #172830;
+    --color-muted: #425c63;
+    --color-line: #b5cbce;
+    --color-control: #65858a;
+    --color-primary: #00636d;
+    --color-on-primary: #ffffff;
+    --color-accent: #795314;
+    --color-success: #1e653c;
+    --color-warning: #795314;
+    --color-error: #a1253d;
+    --color-info: #205b82;
+}
+
+[data-theme="dark"] {
+    --color-canvas: #101922;
+    --color-surface: #172730;
+    --color-raised: #213740;
+    --color-ink: #f0faf9;
+    --color-muted: #aac4c7;
+    --color-line: #34515a;
+    --color-control: #78969e;
+    --color-primary: #72e0eb;
+    --color-on-primary: #10282d;
+    --color-accent: #e3c560;
+    --color-success: #82dcaf;
+    --color-warning: #f6cb76;
+    --color-error: #ff9dab;
+    --color-info: #9fcffd;
+}
+
+/* ── Kit roles mapped to Infima, both themes ─────────────────────── */
+/* html:root, because plain :root loses to Infima's html[data-theme='dark'] */
+html:root {
+    --ifm-color-primary: var(--color-primary);
+    --ifm-color-primary-dark: var(--color-primary);
+    --ifm-color-primary-darker: var(--color-primary);
+    --ifm-color-primary-darkest: var(--color-primary);
+    --ifm-color-primary-light: var(--color-primary);
+    --ifm-color-primary-lighter: var(--color-primary);
+    --ifm-color-primary-lightest: var(--color-primary);
+    --ifm-color-success: var(--color-success);
+    --ifm-color-info: var(--color-info);
+    --ifm-color-warning: var(--color-warning);
+    --ifm-color-danger: var(--color-error);
+
+    --ifm-font-family-base: var(--font-primary);
+    --ifm-font-family-monospace: var(--font-mono);
+    --ifm-line-height-base: 1.62;
+
+    --ifm-background-color: var(--color-canvas);
+    --ifm-background-surface-color: var(--color-surface);
+    --ifm-font-color-base: var(--color-ink);
+    --ifm-font-color-secondary: var(--color-muted);
+    --ifm-font-color-base-inverse: var(--color-on-primary);
+    --ifm-heading-color: var(--color-ink);
+    --ifm-link-color: var(--color-primary);
+    --ifm-link-hover-color: var(--color-primary);
 
     --ifm-navbar-height: 60px;
     --ifm-navbar-item-padding-horizontal: 14px;
+    --ifm-navbar-background-color: var(--color-surface);
+    --ifm-navbar-shadow: none;
+    --ifm-navbar-link-color: var(--color-muted);
+    --ifm-navbar-link-active-color: var(--color-primary);
+    --ifm-navbar-link-hover-color: var(--color-primary);
+
     --ifm-menu-link-padding-horizontal: 12px;
     --ifm-menu-link-padding-vertical: 7px;
+    --ifm-menu-color: var(--color-muted);
+    --ifm-menu-color-active: var(--color-primary);
+    --ifm-menu-color-background-active: var(--color-raised);
+    --ifm-menu-color-background-hover: var(--color-raised);
+
+    --ifm-footer-background-color: var(--color-surface);
+    --ifm-footer-color: var(--color-muted);
+    --ifm-footer-link-color: var(--color-muted);
+    --ifm-footer-link-hover-color: var(--color-primary);
+
+    --ifm-hr-border-color: var(--color-line);
+    --ifm-table-border-color: var(--color-line);
+    --ifm-table-stripe-background: var(--color-surface);
+    --ifm-toc-border-color: var(--color-line);
+    --ifm-breadcrumb-color-active: var(--color-primary);
+    --ifm-blockquote-border-color: var(--color-line);
+    --ifm-blockquote-color: var(--color-muted);
+
     --ifm-code-font-size: 90%;
-
-    --ifm-color-warning: oklch(0.7 0.15 75);
-    --ifm-color-warning-contrast-background: oklch(0.78 0.15 75 / 0.08);
-    --ifm-color-warning-dark: oklch(0.64 0.15 75);
-
-    --ifm-color-info: oklch(0.62 0.14 210);
-    --ifm-color-info-contrast-background: oklch(0.75 0.14 210 / 0.08);
-    --ifm-color-info-dark: oklch(0.56 0.14 210);
-
-    --ifm-color-danger: oklch(0.58 0.19 25);
-    --ifm-color-danger-contrast-background: oklch(0.65 0.19 25 / 0.08);
-    --ifm-color-danger-dark: oklch(0.52 0.19 25);
-
-    --ifm-color-success: oklch(0.6 0.13 150);
-    --ifm-color-success-contrast-background: oklch(0.72 0.13 150 / 0.08);
-    --ifm-color-success-dark: oklch(0.54 0.13 150);
-
-    /* Homepage accents — same in both themes */
-    --h-accent: oklch(0.62 0.14 210);
-    --h-red: oklch(0.62 0.19 25);
-    --h-amber: oklch(0.72 0.15 75);
-    --h-green: oklch(0.62 0.13 150);
-
-    /* Terminal graphic — stays dark in both themes (it's a terminal) */
-    --h-term-bg: oklch(0.12 0.012 250);
-    --h-term-header: oklch(0.19 0.014 250);
-    --h-term-border: oklch(0.3 0.014 250);
-    --h-term-text: oklch(0.95 0.004 250);
-    --h-term-muted: oklch(0.6 0.012 250);
-
-    /* Code blocks stay dark in both themes to match the Dracula Prism theme
-       (a light Prism theme would need different token colors). */
-    --code-surface: oklch(0.115 0.012 250);
-    --code-surface-raised: oklch(0.19 0.014 250);
-    --code-border: oklch(0.3 0.014 250);
-    --code-text-muted: oklch(0.68 0.012 250);
-    --code-text: oklch(0.88 0.006 250);
-    --prism-background-color: var(--code-surface);
-    --prism-color: var(--code-text);
-    --ifm-code-border-radius: 12px;
+    --ifm-code-background: var(--color-raised);
+    --ifm-code-color: var(--color-primary);
+    --ifm-code-border-radius: 4px;
+    --ifm-pre-border-radius: var(--panel-radius);
+    --docusaurus-highlighted-code-line-bg: var(--terminal-raised);
     /* Must stay a SINGLE length: Docusaurus positions the code-block copy
        button with `calc(var(--ifm-pre-padding) / 2)`, and a multi-value
        shorthand here makes that calc invalid, breaking the button position.
        Asymmetric code padding is applied via --code-block-padding below. */
     --ifm-pre-padding: 18px;
     --code-block-padding: 18px 20px;
-}
 
-/* ── Light theme (default) ───────────────────────────────────────── */
-:root {
-    --ifm-background-color: oklch(0.99 0.002 250);
-    --ifm-background-surface-color: oklch(0.97 0.004 250);
-    --ifm-font-color-base: oklch(0.24 0.02 250);
-    --ifm-font-color-secondary: oklch(0.44 0.015 250);
-
-    --ifm-link-color: oklch(0.58 0.14 210);
-    --ifm-link-hover-color: oklch(0.5 0.14 210);
-
-    --ifm-navbar-background-color: oklch(0.99 0.002 250 / 0.85);
-    --ifm-navbar-shadow: 0 1px 0 oklch(0.9 0.006 250);
-    --ifm-navbar-link-color: oklch(0.44 0.015 250);
-    --ifm-navbar-link-active-color: oklch(0.24 0.02 250);
-    --ifm-navbar-link-hover-color: oklch(0.24 0.02 250);
-
-    --ifm-menu-color: oklch(0.4 0.015 250);
-    --ifm-menu-color-active: oklch(0.55 0.14 210);
-    --ifm-menu-color-background-active: oklch(0.62 0.14 210 / 0.1);
-    --ifm-menu-color-background-hover: oklch(0.62 0.14 210 / 0.06);
-
-    --ifm-footer-background-color: oklch(0.96 0.005 250);
-    --ifm-footer-link-color: oklch(0.44 0.015 250);
-    --ifm-footer-link-hover-color: oklch(0.5 0.14 210);
-    --ifm-footer-color: oklch(0.4 0.015 250);
-
-    --ifm-code-background: oklch(0.95 0.006 250);
-    --ifm-code-color: oklch(0.5 0.14 210);
-    --docusaurus-highlighted-code-line-bg: oklch(0.9 0.01 250 / 0.6);
-
-    --ifm-hr-border-color: oklch(0.9 0.006 250);
-    --ifm-table-border-color: oklch(0.9 0.006 250);
-    --ifm-toc-border-color: oklch(0.9 0.006 250);
-
-    --ifm-breadcrumb-color-active: oklch(0.55 0.14 210);
-    --ifm-heading-color: oklch(0.22 0.02 250);
-
-    --ifm-blockquote-border-color: oklch(0.9 0.006 250);
-    --ifm-blockquote-color: oklch(0.44 0.015 250);
-
-    /* Homepage neutrals */
-    --h-bg: oklch(0.985 0.003 250);
-    --h-card: oklch(1 0 0);
-    --h-card-raised: oklch(0.98 0.004 250);
-    --h-border: oklch(0.9 0.006 250);
-    --h-chip: oklch(0.96 0.005 250);
-    --h-text: oklch(0.22 0.02 250);
-    --h-text-2: oklch(0.44 0.015 250);
-    --h-text-3: oklch(0.56 0.012 250);
-    --h-btn-bg: oklch(0.22 0.02 250);
-    --h-btn-fg: oklch(0.99 0.003 250);
-    --h-code-bg: oklch(0.12 0.012 250);
-    --h-code-text: oklch(0.88 0.006 250);
-
-    --ifm-global-shadow-lw: 0 12px 32px -16px oklch(0 0 0 / 0.12);
-}
-
-/* ── Dark theme ──────────────────────────────────────────────────── */
-[data-theme="dark"] {
-    --ifm-color-primary: oklch(0.75 0.14 210);
-    --ifm-color-primary-dark: oklch(0.7 0.14 210);
-    --ifm-color-primary-darker: oklch(0.67 0.14 210);
-    --ifm-color-primary-darkest: oklch(0.6 0.14 210);
-    --ifm-color-primary-light: oklch(0.8 0.14 210);
-    --ifm-color-primary-lighter: oklch(0.82 0.13 210);
-    --ifm-color-primary-lightest: oklch(0.85 0.12 210);
-
-    --ifm-background-color: oklch(0.15 0.012 250);
-    --ifm-background-surface-color: oklch(0.19 0.014 250);
-    --ifm-font-color-base: oklch(0.95 0.004 250);
-    --ifm-font-color-secondary: oklch(0.68 0.012 250);
-
-    --ifm-link-color: oklch(0.75 0.14 210);
-    --ifm-link-hover-color: oklch(0.82 0.13 210);
-
-    --ifm-navbar-background-color: oklch(0.15 0.012 250 / 0.85);
-    --ifm-navbar-shadow: 0 1px 0 oklch(0.3 0.014 250);
-    --ifm-navbar-link-color: oklch(0.68 0.012 250);
-    --ifm-navbar-link-active-color: oklch(0.95 0.004 250);
-    --ifm-navbar-link-hover-color: oklch(0.95 0.004 250);
-
-    --ifm-menu-color: oklch(0.85 0.006 250);
-    --ifm-menu-color-active: oklch(0.75 0.14 210);
-    --ifm-menu-color-background-active: oklch(0.75 0.14 210 / 0.12);
-    --ifm-menu-color-background-hover: oklch(0.75 0.14 210 / 0.06);
-
-    --ifm-footer-background-color: oklch(0.12 0.012 250);
-    --ifm-footer-link-color: oklch(0.68 0.012 250);
-    --ifm-footer-link-hover-color: oklch(0.82 0.13 210);
-    --ifm-footer-color: oklch(0.85 0.006 250);
-
-    --ifm-code-background: oklch(0.23 0.015 250);
-    --ifm-code-color: oklch(0.75 0.14 210);
-    --docusaurus-highlighted-code-line-bg: oklch(0.25 0.015 250);
-
-    --ifm-hr-border-color: oklch(0.3 0.014 250);
-    --ifm-table-border-color: oklch(0.3 0.014 250);
-    --ifm-toc-border-color: oklch(0.3 0.014 250);
-
-    --ifm-breadcrumb-color-active: oklch(0.75 0.14 210);
-    --ifm-heading-color: oklch(0.95 0.004 250);
-
-    --ifm-blockquote-border-color: oklch(0.3 0.014 250);
-    --ifm-blockquote-color: oklch(0.68 0.012 250);
-
-    --ifm-color-info: oklch(0.75 0.14 210);
-    --ifm-color-danger: oklch(0.65 0.19 25);
-    --ifm-color-success: oklch(0.72 0.13 150);
-    --ifm-color-warning: oklch(0.78 0.15 75);
-
-    /* Homepage accents brighten slightly on dark */
-    --h-accent: oklch(0.75 0.14 210);
-    --h-red: oklch(0.65 0.19 25);
-    --h-amber: oklch(0.78 0.15 75);
-    --h-green: oklch(0.72 0.13 150);
-
-    /* Homepage neutrals */
-    --h-bg: oklch(0.15 0.012 250);
-    --h-card: oklch(0.15 0.012 250);
-    --h-card-raised: oklch(0.19 0.014 250);
-    --h-border: oklch(0.3 0.014 250);
-    --h-chip: oklch(0.23 0.015 250);
-    --h-text: oklch(0.95 0.004 250);
-    --h-text-2: oklch(0.68 0.012 250);
-    --h-text-3: oklch(0.5 0.012 250);
-    --h-btn-bg: oklch(0.95 0.004 250);
-    --h-btn-fg: oklch(0.15 0.012 250);
-    --h-code-bg: oklch(0.12 0.012 250);
-    --h-code-text: oklch(0.88 0.006 250);
-
-    --ifm-global-shadow-lw: 0 12px 32px -16px oklch(0 0 0 / 0.5);
+    /* Status text on the terminal surface, which is dark in both themes:
+       the kit's dark-theme status colors. */
+    --terminal-success: #82dcaf;
+    --terminal-warning: #f6cb76;
+    --terminal-error: #ff9dab;
 }
 
 /* ── Global ─────────────────────────────────────────────────────── */
@@ -207,13 +144,20 @@ html {
     scroll-behavior: smooth;
 }
 
-body {
-    background-color: var(--ifm-background-color);
-    color: var(--ifm-font-color-base);
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 ::selection {
-    background: oklch(0.65 0.19 25 / 0.3);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
 }
 
 ::-webkit-scrollbar {
@@ -222,7 +166,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--ifm-toc-border-color);
+    background: var(--color-control);
     border-radius: 4px;
 }
 
@@ -233,20 +177,9 @@ body {
 /* ── Navbar ──────────────────────────────────────────────────────── */
 
 .navbar {
-    /* sticky (not relative) still anchors the ::before overlay below */
     position: sticky;
     top: var(--jsr-top-offset);
     border-bottom: 1px solid var(--ifm-toc-border-color);
-}
-
-.navbar::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    z-index: -1;
-    pointer-events: none;
 }
 
 .navbar__brand {
@@ -265,18 +198,23 @@ body {
 }
 
 .navbar__item.dropdown .navbar__link {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
+    font-weight: 400;
     font-size: 12px;
     padding: 5px 10px;
     border-radius: 6px;
     background: var(--ifm-code-background);
-    border: 1px solid var(--ifm-toc-border-color);
+    border: 1px solid var(--color-control);
     color: var(--ifm-font-color-secondary);
 }
 
 .navbar__item.dropdown .navbar__link:hover {
     background: var(--ifm-background-surface-color);
     color: var(--ifm-navbar-link-active-color);
+}
+
+[class*="toggleButton_"] {
+    border: 1px solid var(--color-control);
 }
 
 /* ── Sidebar ─────────────────────────────────────────────────────── */
@@ -291,16 +229,12 @@ body {
     font-weight: 500;
 }
 
-.menu__link--active:not(.menu__link--sublist) {
-    background: oklch(0.75 0.14 210 / 0.12);
-    color: oklch(0.75 0.14 210);
-    font-weight: 600;
-    border-radius: 7px;
+.menu__link {
+    border-radius: 10px;
 }
 
-.menu__link:hover:not(.menu__link--active) {
-    background: oklch(0.75 0.14 210 / 0.06);
-    border-radius: 7px;
+.menu__link--active:not(.menu__link--sublist) {
+    font-weight: 700;
 }
 
 .menu__list-item-collapsible .menu__link {
@@ -324,15 +258,15 @@ body {
 }
 
 .table-of-contents__link--active {
-    color: oklch(0.75 0.14 210) !important;
+    color: var(--color-primary) !important;
     font-weight: 600;
-    border-left: 2px solid oklch(0.75 0.14 210);
+    border-left: 2px solid var(--color-primary);
     margin-left: -2px;
     padding-left: 10px;
 }
 
 .table-of-contents__link:hover {
-    color: oklch(0.82 0.13 210);
+    color: var(--color-primary);
 }
 
 /* ── Content ─────────────────────────────────────────────────────── */
@@ -354,8 +288,14 @@ body {
 }
 
 .markdown p {
-    line-height: 1.7;
     color: var(--ifm-font-color-base);
+}
+
+/* The kit's JetBrains Mono is regular weight only; avoid synthesized bold */
+code,
+kbd,
+pre {
+    font-weight: 400;
 }
 
 .markdown code {
@@ -384,123 +324,79 @@ body {
 
 /* ── Code Blocks ─────────────────────────────────────────────────── */
 
-/* Outer container — stable class guaranteed by Docusaurus.
-   The Prism theme sets the container bg via an inline style, so override
-   it with !important to match our surface color. */
-.theme-code-block {
-    background: var(--code-surface) !important;
-    border: 1px solid var(--code-border) !important;
-    border-radius: 12px;
+/* Outer container — stable class guaranteed by Docusaurus. */
+div.theme-code-block {
+    border: 1px solid var(--terminal-raised);
+    border-radius: var(--panel-radius);
     overflow: hidden;
-    box-shadow: var(--ifm-global-shadow-lw);
+    box-shadow: none;
 }
 
 /* Title bar (shown only when title="..." is set) */
 [class*="codeBlockTitle"] {
-    background: var(--code-surface-raised) !important;
-    border-bottom: 1px solid var(--code-border) !important;
-    color: var(--code-text-muted) !important;
-    font-family: "JetBrains Mono", monospace !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
+    background: var(--terminal-raised) !important;
+    border-bottom: 0 !important;
+    color: var(--terminal-muted) !important;
+    font-family: var(--font-mono) !important;
+    font-size: 0.83rem !important;
+    font-weight: 400 !important;
 }
 
 /* The actual code content */
 .prism-code {
-    background: var(--code-surface) !important;
-    color: var(--code-text) !important;
-    font-size: 13.5px !important;
-    line-height: 1.9 !important;
+    font-size: 0.86rem !important;
+    line-height: 1.65 !important;
 }
 
 /* Copy button */
 [class*="buttonGroup"] button {
-    background: var(--code-surface-raised) !important;
-    border: 1px solid var(--code-border) !important;
+    background: var(--terminal-raised) !important;
+    border: 1px solid var(--terminal-muted) !important;
     border-radius: 6px !important;
-    color: var(--code-text-muted) !important;
+    color: var(--terminal-ink) !important;
     padding: 5px 8px !important;
     opacity: 1 !important;
 }
 
-[class*="buttonGroup"] button:hover {
-    background: var(--code-border) !important;
-    color: var(--code-text) !important;
-    opacity: 1 !important;
-}
-
-.theme-code-block:hover [class*="buttonGroup"] button {
-    opacity: 1 !important;
+[class*="buttonGroup"] button:hover,
+[class*="buttonGroup"] button:focus-visible {
+    border-color: var(--terminal-keyword) !important;
+    color: var(--terminal-keyword) !important;
 }
 
 /* ── Admonitions ─────────────────────────────────────────────────── */
 
+/* The label and rule carry the status color; the body stays ink. */
 .alert {
-    border-radius: 10px;
-    border-width: 1px;
-    border-style: solid;
-    color: var(--ifm-font-color-base);
+    --alert-status: var(--color-info);
+    --ifm-alert-background-color: var(--color-raised);
+    --ifm-alert-foreground-color: var(--color-ink);
+    --ifm-alert-border-color: var(--alert-status);
+    --ifm-code-background: var(--color-surface);
+    --ifm-link-color: var(--color-primary);
+    --ifm-link-hover-color: var(--color-primary);
+    border-width: 0 0 0 4px;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.alert--success {
+    --alert-status: var(--color-success);
 }
 
 .alert--warning {
-    background: oklch(0.78 0.15 75 / 0.08);
-    border-color: oklch(0.78 0.15 75 / 0.3);
-    border-left: 3px solid oklch(0.78 0.15 75);
-}
-
-.alert--info,
-.alert--note {
-    background: oklch(0.75 0.14 210 / 0.08);
-    border-color: oklch(0.75 0.14 210 / 0.3);
-    border-left: 3px solid oklch(0.75 0.14 210);
+    --alert-status: var(--color-warning);
 }
 
 .alert--danger {
-    background: oklch(0.65 0.19 25 / 0.09);
-    border-color: oklch(0.65 0.19 25 / 0.35);
-    border-left: 3px solid oklch(0.65 0.19 25);
+    --alert-status: var(--color-error);
 }
 
-.alert--success,
-.alert--tip {
-    background: oklch(0.72 0.13 150 / 0.08);
-    border-color: oklch(0.72 0.13 150 / 0.3);
-    border-left: 3px solid oklch(0.72 0.13 150);
-}
-
-/* Admonition heading label */
-.admonitionHeading,
 [class*="admonitionHeading"] {
-    font-family: "JetBrains Mono", monospace;
-    font-size: 11.5px;
+    --ifm-alert-foreground-color: var(--alert-status);
+    color: var(--alert-status);
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-}
-
-.alert--warning .admonitionHeading,
-.alert--warning [class*="admonitionHeading"] {
-    color: oklch(0.78 0.15 75);
-}
-
-.alert--info .admonitionHeading,
-.alert--note .admonitionHeading,
-.alert--info [class*="admonitionHeading"],
-.alert--note [class*="admonitionHeading"] {
-    color: oklch(0.75 0.14 210);
-}
-
-.alert--danger .admonitionHeading,
-.alert--danger [class*="admonitionHeading"] {
-    color: oklch(0.65 0.19 25);
-}
-
-.alert--success .admonitionHeading,
-.alert--tip .admonitionHeading,
-.alert--success [class*="admonitionHeading"],
-.alert--tip [class*="admonitionHeading"] {
-    color: oklch(0.72 0.13 150);
+    text-transform: none;
 }
 
 /* ── Breadcrumbs ─────────────────────────────────────────────────── */
@@ -527,13 +423,13 @@ body {
 
 .pagination-nav__link {
     border: 1px solid var(--ifm-toc-border-color);
-    border-radius: 8px;
-    background: transparent;
+    border-radius: var(--panel-radius);
+    background: var(--color-surface);
 }
 
 .pagination-nav__link:hover {
     border-color: var(--ifm-color-primary);
-    background: oklch(0.62 0.14 210 / 0.06);
+    background: var(--color-raised);
 }
 
 .pagination-nav__label {
@@ -607,7 +503,8 @@ table tr:nth-child(even) td {
 /* ── Badge / Version chip ────────────────────────────────────────── */
 
 .badge {
-    font-family: "JetBrains Mono", monospace;
+    font-family: var(--font-mono);
+    font-weight: 400;
     font-size: 12px;
     background: var(--ifm-code-background);
     border: 1px solid var(--ifm-toc-border-color);
@@ -647,17 +544,12 @@ div[class*="announcementBar_"],
     top: 0;
     z-index: var(--ifm-z-index-fixed);
     height: var(--jsr-announce-h);
-    color: oklch(0.98 0.005 250);
-    border-bottom: 1px solid oklch(1 0 0 / 0.08);
+    color: var(--terminal-ink);
 }
 
 div[class*="announcementBar_"] {
-    background: linear-gradient(
-        90deg,
-        oklch(0.32 0.1 250),
-        oklch(0.42 0.14 210),
-        oklch(0.36 0.12 280)
-    );
+    background: var(--identity-teal);
+    color: #fff;
 }
 
 /* Mirrors the stock bar's flex layout (placeholder | content | close) */
@@ -665,12 +557,7 @@ div[class*="announcementBar_"] {
     top: var(--jsr-bar1-h);
     display: flex;
     align-items: center;
-    background: linear-gradient(
-        90deg,
-        oklch(0.3 0.07 165),
-        oklch(0.4 0.1 158),
-        oklch(0.34 0.08 185)
-    );
+    background: var(--terminal-raised);
 }
 
 .jsr-bar__placeholder {
@@ -698,8 +585,8 @@ div[class*="announcementBar_"] {
 
 div[class*="announcementBar_"] button,
 .jsr-bar__close {
-    color: oklch(0.98 0.005 250);
-    opacity: 0.6;
+    color: var(--terminal-ink);
+    opacity: 0.8;
 }
 
 div[class*="announcementBar_"] button:hover,
@@ -739,8 +626,7 @@ div[class*="announcementBar_"] button svg,
 .jsr-announce__pill {
     padding: 2px 8px;
     border-radius: 999px;
-    background: oklch(1 0 0 / 0.16);
-    border: 1px solid oklch(1 0 0 / 0.25);
+    border: 1px solid currentColor;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -749,7 +635,7 @@ div[class*="announcementBar_"] button svg,
 
 .jsr-announce__cta {
     font-weight: 700;
-    border-bottom: 1px solid oklch(1 0 0 / 0.4);
+    border-bottom: 1px solid var(--terminal-muted);
     transition: border-color 0.15s ease;
 }
 
