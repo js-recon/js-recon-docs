@@ -50,7 +50,7 @@ function VideoGrid(): ReactNode {
             acc[sectionTitle].push(video);
             return acc;
         },
-        {},
+        {}
     );
 
     return (
@@ -112,7 +112,7 @@ function VideoGrid(): ReactNode {
                             ))}
                         </div>
                     </div>
-                ),
+                )
             )}
         </div>
     );
