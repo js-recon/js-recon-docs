@@ -137,7 +137,8 @@ const config: Config = {
             title: "JS Recon",
             logo: {
                 alt: "JS Recon Logo",
-                src: "img/js-recon-logo.png",
+                src: "img/js-recon-icon-light.png",
+                srcDark: "img/js-recon-icon-dark.png",
             },
             items: [
                 {
