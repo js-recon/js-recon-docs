@@ -143,7 +143,8 @@ Commands such as `strings`, `map` and `analyze` don't read archives, so extract 
 | `--cache-only`                           |          | Only use the response cache; never make network requests. See [Load command](./load.md).                                                                                                                                                                                                                                                                                                 | `false`              | No       |
 | `--yes`                                  | `-y`     | Auto-approve executing JS code from the target                                                                                                                                                                                                                                                                                                                                           | `false`              | No       |
 | `--retire-js`                            |          | Scan downloaded JavaScript for libraries with known vulnerabilities using Retire.js. See [Retire.js scanning](#retirejs-scanning).                                                                                                                                                                                                                                                       | `false`              | No       |
-| `--retire-js-output <path>`              |          | Write the Retire.js text report to this path when `--retire-js` is enabled.                                                                                                                                                                                                                                                                                                              | `retire.txt`         | No       |
+| `--retire-js-format <format>`            |          | Retire.js report format: `json`, `jsonsimple`, `text`, `cyclonedx` (XML), `cyclonedxJSON`, `cyclonedxJSON1_6`, `cyclonedxJSON1_6_VEX`, `cyclonedxJSON1_7` or `cyclonedxJSON1_7_VEX`.                                                                                                                                                                                                     | `json`               | No       |
+| `--retire-js-output <path>`              |          | Write the Retire.js report to this path when `--retire-js` is enabled.                                                                                                                                                                                                                                                                                                                   | `retire.<ext>`       | No       |
 | `--secrets`                              |          | Scan for secrets. Only Next.js's pipeline includes strings steps, so this flag has an effect there; React, Vue, Nuxt.js, Svelte/Astro, and Angular don't run a strings pass and this flag has no effect for them.                                                                                                                                                                        | `false`              | No       |
 | `--trufflehog`                           |          | Run TruffleHog secret scanner on the output directory (requires TruffleHog to be installed). Runs at the strings steps alongside `--secrets` -- Next.js only, for the same reason.                                                                                                                                                                                                       | `false`              | No       |
 | `--sj`                                   |          | Run `sj` (swagger-jacker) against the mapped OpenAPI spec at the report step (requires `sj` to be installed). See [sj (swagger-jacker) integration](#sj-swagger-jacker-integration).                                                                                                                                                                                                     | `false`              | No       |
@@ -197,10 +198,46 @@ Commands such as `strings`, `map` and `analyze` don't read archives, so extract 
 Pass `--retire-js` to scan downloaded JavaScript for library versions with known vulnerabilities. The scan covers the target's download directory, including scripts served from other hosts, after discovery finishes and before optional compression. Retire.js is included with JS Recon; it fetches and caches its vulnerability database, so the first scan needs network access.
 
 ```bash
-js-recon run -u https://example.com -y --retire-js --retire-js-output retire.txt
+js-recon run -u https://example.com -y --retire-js --retire-js-output retire.json
 ```
 
-The report is plain text. For a single target, a relative output path is resolved from the current directory. For a batch, the path must be relative and stay within each target's working directory; the default is `retire.txt`. If compression is enabled for a batch, the report is included in each target's archive. `--retire-js` cannot be combined with `--cache-only`, because Retire.js may make network requests.
+`--retire-js-format` selects the report format. The default is `json`. The other choices are `jsonsimple`, `text`, `cyclonedx` (XML), and the JSON variants `cyclonedxJSON`, `cyclonedxJSON1_6`, `cyclonedxJSON1_6_VEX`, `cyclonedxJSON1_7` and `cyclonedxJSON1_7_VEX`. Without `--retire-js-output`, the report is `retire.json`, `retire.txt` for `text`, or `retire.xml` for `cyclonedx`. Earlier releases always wrote plain text to `retire.txt`; pass `--retire-js-format text` to keep that output.
+
+The `json` report lists each scanned file that has a detected library under `data`:
+
+```json
+{
+    "version": "6.1.1",
+    "data": [
+        {
+            "file": "output/example.com/static/js/jquery-1.8.3.js",
+            "results": [
+                {
+                    "component": "jquery",
+                    "version": "1.8.3",
+                    "vulnerabilities": [
+                        {
+                            "severity": "medium",
+                            "below": "1.9.0b1",
+                            "identifiers": {
+                                "summary": "Selector interpreted as HTML",
+                                "CVE": ["CVE-2012-6708"]
+                            },
+                            "info": [
+                                "https://nvd.nist.gov/vuln/detail/CVE-2012-6708"
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "messages": [],
+    "errors": []
+}
+```
+
+For a single target, a relative output path is resolved from the current directory. For a batch, the path must be relative and stay within each target's working directory. If compression is enabled for a batch, the report is included in each target's archive. `--retire-js` cannot be combined with `--cache-only`, because Retire.js may make network requests.
 
 Vulnerability findings do not themselves make the run fail. A scanner or report-writing error does fail the affected target. Findings identify known vulnerable library versions; assess whether each issue applies to the target.
 
