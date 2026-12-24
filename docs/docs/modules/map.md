@@ -33,7 +33,7 @@ js-recon map -d <directory> -t <technology> [options]
 | `--openapi-output <file>`   |          | Output file for OpenAPI spec                                                                                                                                                                                                                                          | `mapped-openapi.json` | No       |
 | `--openapi-chunk-tag`       |          | Add chunk ID tag to OpenAPI spec for each request found                                                                                                                                                                                                               | `false`               | No       |
 | `--no-graphql`              | `--ngql` | Disable GraphQL operation extraction during OpenAPI generation                                                                                                                                                                                                        | enabled               | No       |
-| `--map-taintwire`           |          | Resolve API calls with taintwire (Cypher queries over the code graph) instead of the Babel resolvers, for every tech                                                                                                                                                  | `false`               | No       |
+| `--map-taintwire`           |          | Resolve API calls with taintwire (value flow over a graph of the whole app) instead of the Babel resolvers, for every tech                                                                                                                                            | `false`               | No       |
 | `--max-recursion-depth <n>` |          | Max recursion depth for HTTP-client URL fan-out and cross-file resolution.                                                                                                                                                                                            | `3`                   | No       |
 | `--max-heap <mb>`           |          | Cap the V8 heap in MB before any parsing work starts. `0` sets the limit to 100% of available RAM (`os.totalmem()`); any positive integer sets an explicit ceiling. Applied via process re-exec so the limit is effective regardless of how the process was launched. | `0`                   | No       |
 
@@ -85,23 +85,36 @@ This scan is independent of the URL/transport resolvers — it does not require 
 
 ### taintwire resolution (`--map-taintwire`)
 
-`--map-taintwire` switches API call resolution to [taintwire](https://taintwire.js-recon.io), for every tech. taintwire loads every JS file in the directory (for Next.js, every chunk file) into one graph of their syntax trees, scopes and value flow, linked across files: through the webpack and Turbopack module registries, and through native ES `import`/`export` between Vite, Rollup, esbuild and Nuxt chunks. `map` then finds the calls with Cypher queries:
+`--map-taintwire` switches API call resolution to [taintwire](https://taintwire.js-recon.io), for every tech. taintwire builds one graph of every JS file in the directory (for Next.js, every chunk file): their syntax trees, scopes and value flow, linked across files through the webpack and Turbopack module registries, and through native ES `import`/`export` between Vite, Rollup, esbuild and Nuxt chunks. The graph is kept in memory. `map` then looks for requests in it:
 
-- `fetch(...)` and `$fetch(...)`, including aliases such as `const f = fetch`
-- a `fetch` passed in by destructuring, such as SvelteKit's `load({ fetch })`
+- `fetch(...)` and `$fetch(...)`, including aliases such as `const f = fetch` and a `fetch` that is passed in, such as SvelteKit's `load({ fetch })`
 - Nuxt's `useFetch`/`useLazyFetch`, recognized by the key argument Nuxt adds when it compiles them
-- `XMLHttpRequest`: `.open()`, `.setRequestHeader()` and `.send()` on the same instance
-- HTTP clients: `<client>.get/post/put/delete/patch/head/options(url, ...)`, prefixed with the `baseURL` of the `axios.create()` call the client comes from, when that's in the same file
+- `XMLHttpRequest`, and `navigator.sendBeacon`
+- HTTP clients: `<client>.get/post/put/delete/patch/head/options(url, ...)`, where the client is made by a library's `create()` or used like one. `.get()` on a `Map`, a cache or a registry isn't a request.
 - config objects: `axios({ url, method })`, `$.ajax({ url, type })`, `new X({ url, method })`
 - Next.js Server Actions (`createServerReference(...)`)
 
-For each call, it follows the value flow back to the URL, method, headers and body. It joins strings, template literals and `.concat()` calls, takes both sides of a `? :` or `||`, and follows a wrapper function to each of its callers, also when the wrapper is in another chunk, so a wrapper called with two paths gives both URLs. It reads values out of destructuring, object and array literals, and React hooks: `useState` (including values set through its setter), `useReducer`, `useRef`, `useMemo` and `useContext`. Values it can't resolve stay as placeholders, which the OpenAPI output turns into path parameters. The Babel resolvers remain the default. GraphQL extraction and interactive mode are the same in both modes.
+For each request, it works out what the URL, method, headers and body are, once for each place that calls the surrounding function. A wrapper called with two paths gives both requests, each with the method and body that belong to its path, also when the wrapper is in another chunk. It follows:
+
+- strings, template literals, URL and query builders (`new URL()`, `URLSearchParams`), and values built up in steps or in a loop
+- conditions that the caller's arguments decide, such as `options.body ? "POST" : "GET"`
+- options merged by a helper, spread or `Object.assign`, and the base URL and headers of the client
+- class instances and their fields, closures, and React hooks and Vue refs
+
+What isn't known from the code stays a placeholder:
+
+- An unknown part of a path becomes a path parameter, named after the code it came from.
+- An unknown host or base URL becomes a server variable, and the operation's description says that the base URL isn't resolved.
+- An unknown value in a query or body has `"x-unresolved": true` in its schema.
+- Responses aren't visible in the client's code. The document declares any status with any body.
+
+GraphQL extraction and interactive mode are the same in both modes. The Babel resolvers remain the default.
 
 ```bash
 js-recon map -d /path/to/js-files -t react --openapi --map-taintwire
 ```
 
-taintwire doesn't follow values written into object properties (`obj.url = x`), reducer state after a dispatch, `ref.current` writes, or state kept in stores. Values from those stay placeholders. Every file is loaded and linked, framework and vendor chunks included, so the graph is slow to build: expect `map` to take 10 to 20 times longer than with the Babel resolvers.
+For most apps it takes about as long as the Babel resolvers. The work spent on one request is limited, so a request with a very large number of callers can be reported with some of its URLs missing. `map` prints a warning when that happens. Apps with more JS than fits in the heap are analyzed in parts, and calls from one part into another aren't followed. A larger [`--max-heap`](#options) avoids that.
 
 ### Limitations
 
